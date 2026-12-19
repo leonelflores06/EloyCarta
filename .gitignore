@@ -1,5 +1,7 @@
 # borradores locales (el texto final vive en contenido.js)
 carta/
+# fotos originales pesadas (en fotos/ van las versiones web)
+fotos-originales/
 .claude/
 .tdd/
 Thumbs.db

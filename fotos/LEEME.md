@@ -1,12 +1,10 @@
 # Fotos
 
-Poné acá las fotos con estos nombres (o cambiá los nombres en `contenido.js`):
+- `01.jpg` … `05.jpg`: las 5 que se ven en grande como figuritas (epígrafes en `contenido.js` → `fotos`).
+- `antes.jpg` / `ahora.jpg`: el collage de antes y ahora.
+- `extra01.jpg` … `extra14.jpg`: saltan al tocar la pantalla (lista en `contenido.js` → `extras`).
 
-- `01.jpg`, `02.jpg`, `03.jpg`, `04.jpg`, `05.jpg`
-
-Consejos:
-- Formato vertical (4:5) queda mejor, pero cualquiera funciona: se recorta solo.
-- Achicalas a ~1200 px de ancho para que cargue rápido en el celu.
-- Podés agregar o sacar fotos editando la lista `fotos` en `contenido.js` (cada una con su epígrafe).
-- Las fotos que carguen bien aparecen también flotando en la pantalla final.
-- Ojo: el nombre tiene que coincidir exacto, mayúsculas incluidas (`01.JPG` no es lo mismo que `01.jpg` en Netlify).
+Para agregar más:
+- Achicalas a ~1200 px (las extra alcanza con ~800 px) para que cargue rápido en el celu.
+- El nombre tiene que coincidir exacto, mayúsculas incluidas (`01.JPG` no es lo mismo que `01.jpg` en Netlify).
+- Los originales pesados van en `fotos-originales/`, que no se sube a GitHub.

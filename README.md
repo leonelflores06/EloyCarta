@@ -1,14 +1,16 @@
 # EloyCarta
 
-Carta virtual para un amigo: una página tipo invitación, pensada para el celular.
+Una carta virtual para un amigo, pensada para el celular. Tema futbolero en celeste con toque italiano.
 
-**Recorrido:** sobre cerrado → invitación → fotos (tocás o arrastrás para pasar) → "Lo que veo en vos" (palabras animadas) → la carta (con cita destacada, firma que se escribe y PD pegada) → final con confeti, fotos flotando y corazones donde tocás.
+**Recorrido:** sobre cerrado → pase tipo ticket de cancha → 5 fotos como figuritas (tocás o arrastrás) → antes y ahora → ficha técnica con stats → la carta (cita destacada, firma que se escribe y PD pegada) → final con gol, papelitos y "tu hermano... Leo".
+
+**Toques:** tocar la pantalla fuera de lo principal hace saltar pelotas, pizzas o alguna de las fotos extra.
 
 ## Cómo editarla
 
-Todo el contenido está en **`contenido.js`**: nombres, textos de cada pantalla, epígrafes de las fotos, las palabras de "Lo que veo en vos", la carta (un párrafo por elemento), la PD y la música opcional.
+Todo el contenido está en **`contenido.js`**: textos de cada pantalla, epígrafes de las 5 fotos, las fotos extra, la ficha técnica, la carta (un párrafo por elemento), la PD y la música opcional.
 
-- Fotos: van en `fotos/` (ver `fotos/LEEME.md`). Mientras no estén, se ve un marco decorado.
+- Fotos: van en `fotos/` (ver `fotos/LEEME.md`). Mientras falte una, se ve un marco vacío.
 - Música: opcional, en `musica/` (ver `musica/LEEME.md`).
 - Cita destacada dentro de la carta: `{ cita: "texto", ref: "Libro 1:1" }` en la lista de párrafos.
 
@@ -22,11 +24,9 @@ y entrá a http://localhost:8000 (desde el celu, en la misma red, usá la IP de 
 
 ## Publicar en Netlify
 
-1. En Netlify: **Add new site → Import an existing project → GitHub** y elegí este repo.
-2. Build command: vacío. Publish directory: `.` (ya está en `netlify.toml`).
-3. Deploy. Cada vez que subas cambios a `main`, se actualiza sola.
+El sitio está conectado al repo: cada `git push` a `main` se publica solo en https://eloycarta.netlify.app.
 
-`netlify.toml` además agrega cabeceras de seguridad (CSP que solo permite archivos propios y Google Fonts) y `noindex` para que la carta no aparezca en buscadores: solo la ve quien tenga el link.
+`netlify.toml` agrega cabeceras de seguridad (CSP que solo permite archivos propios y Google Fonts) y `noindex` para que la carta no aparezca en buscadores.
 
 ## Archivos
 
@@ -34,6 +34,7 @@ y entrá a http://localhost:8000 (desde el celu, en la misma red, usá la IP de 
 | --- | --- |
 | `index.html` | Estructura de las pantallas |
 | `estilos.css` | Diseño y animaciones |
-| `app.js` | Transiciones, fotos, palabras, carta, confeti |
+| `app.js` | Transiciones, figuritas, ficha, carta, gol, toques |
 | `contenido.js` | **Lo que editás vos** |
 | `netlify.toml` | Configuración y cabeceras de Netlify |
+| `fotos-originales/` | Tus fotos originales (no se suben: están en `.gitignore`) |

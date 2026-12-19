@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1b1433" />
+  <meta name="theme-color" content="#bfe3f7" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Una carta para vos</title>
   <meta name="description" content="Tenés algo para abrir." />
-  <meta property="og:title" content="Tenés una carta 💌" />
-  <meta property="og:description" content="Abrila cuando tengas un ratito." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+  <meta property="og:title" content="Tenés una carta ⚽" />
+  <meta property="og:description" content="Abrila cuando tengas un rato." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilos.css" />
 </head>
 <body>
-  <!-- Fondo animado -->
+  <!-- Fondo: cielo con rayas de camiseta -->
   <div class="fondo" aria-hidden="true">
-    <span class="blob b1"></span>
-    <span class="blob b2"></span>
-    <span class="blob b3"></span>
+    <span class="rayas"></span>
+    <span class="nube n1"></span>
+    <span class="nube n2"></span>
+    <span class="nube n3"></span>
   </div>
   <canvas id="particulas" aria-hidden="true"></canvas>
 
@@ -35,13 +36,13 @@
 
     <!-- 1 · SOBRE -->
     <section class="escena activa" id="escena-sobre" aria-label="Sobre cerrado">
-      <p class="eyebrow aparece" data-d=".2">Una carta para</p>
+      <p class="eyebrow aparece" data-d=".2" data-campo="sobre.eyebrow">Una carta para</p>
       <h1 class="nombre aparece" data-d=".4" data-campo="para"></h1>
 
       <button class="sobre aparece" data-d=".7" id="sobre" aria-label="Abrir el sobre">
         <span class="sobre-cuerpo"></span>
         <span class="sobre-tarjeta">
-          <span class="tarjeta-mini">💌</span>
+          <span class="tarjeta-mini">⚽</span>
         </span>
         <span class="sobre-frente"></span>
         <span class="sobre-solapa"></span>
@@ -52,57 +53,102 @@
       <p class="toca aparece" data-d="1.4">tocá el sobre</p>
     </section>
 
-    <!-- 2 · INVITACIÓN -->
-    <section class="escena" id="escena-invitacion" aria-label="Invitación">
-      <div class="invitacion">
-        <div class="invitacion-borde"></div>
-        <span class="adorno aparece" data-d=".2">✦</span>
-        <p class="eyebrow aparece" data-d=".35">Para <span data-campo="para"></span></p>
-        <h2 class="titulo aparece" data-d=".5" data-campo="invitacion.titulo"></h2>
-        <span class="separador aparece" data-d=".65"></span>
-        <p class="texto aparece" data-d=".8" data-campo="invitacion.texto"></p>
-        <p class="de aparece" data-d=".95">De parte de <span data-campo="de"></span></p>
-        <button class="boton aparece" data-d="1.15" data-ir="fotos">
-          <span data-campo="invitacion.boton"></span>
-        </button>
+    <!-- 2 · ENTRADA (ticket de cancha) -->
+    <section class="escena" id="escena-entrada" aria-label="Entrada">
+      <div class="entrada aparece" data-d=".15" id="entrada">
+        <div class="entrada-cuerpo">
+          <div class="entrada-top">
+            <span class="eyebrow eyebrow-osc" data-campo="entrada.eyebrow">Entrada general</span>
+            <span class="entrada-num" data-campo="entrada.numero"></span>
+          </div>
+          <h2 class="entrada-titulo" data-campo="entrada.titulo"></h2>
+          <p class="entrada-partido" data-campo="entrada.partido"></p>
+          <dl class="entrada-datos" id="entrada-datos"></dl>
+        </div>
+        <div class="entrada-talon">
+          <span class="codigo" aria-hidden="true"></span>
+          <span class="talon-texto" data-campo="entrada.talon"></span>
+        </div>
       </div>
+      <button class="boton aparece" data-d=".9" data-ir="fotos" data-efecto="cortar">
+        <span data-campo="entrada.boton"></span>
+      </button>
     </section>
 
-    <!-- 3 · FOTOS (historias) -->
+    <!-- 3 · FOTOS (figuritas) -->
     <section class="escena" id="escena-fotos" aria-label="Fotos">
       <div class="progreso" id="progreso"></div>
       <div class="contador" id="contador"></div>
       <div class="mesa" id="mesa"></div>
       <div class="zona zona-atras" data-dir="-1" aria-label="Foto anterior" role="button" tabindex="0"></div>
       <div class="zona zona-adelante" data-dir="1" aria-label="Foto siguiente" role="button" tabindex="0"></div>
-      <p class="toca toca-fotos" id="toca-fotos">tocá o arrastrá la foto →</p>
+      <p class="toca toca-fotos" id="toca-fotos">tocá o arrastrá la figurita →</p>
     </section>
 
-    <!-- 4 · CUALIDADES (palabras que aparecen) -->
-    <section class="escena" id="escena-cualidades" aria-label="Lo que veo en vos">
-      <p class="eyebrow aparece" data-d=".2" data-campo="cualidades.titulo"></p>
-      <div class="palabras" id="palabras" aria-live="polite"></div>
-      <div class="puntos" id="puntos" aria-hidden="true"></div>
-      <button class="boton boton-oculto" id="btn-cualidades" data-ir="puente">
-        <span data-campo="cualidades.boton"></span>
+    <!-- 4 · ANTES Y AHORA -->
+    <section class="escena" id="escena-antes" aria-label="Antes y ahora">
+      <h2 class="titulo-display aparece" data-d=".2" data-campo="antesAhora.titulo"></h2>
+      <div class="comparacion" id="comparacion">
+        <figure class="foto-tiempo foto-antes">
+          <div class="marco-tiempo" id="marco-antes"></div>
+          <figcaption class="chapa" data-campo="antesAhora.antes.etiqueta"></figcaption>
+        </figure>
+        <figure class="foto-tiempo foto-ahora">
+          <div class="marco-tiempo" id="marco-ahora"></div>
+          <figcaption class="chapa chapa-sol" data-campo="antesAhora.ahora.etiqueta"></figcaption>
+          <span class="flash" aria-hidden="true"></span>
+        </figure>
+      </div>
+      <p class="pie-tiempo" data-campo="antesAhora.pie"></p>
+      <button class="boton boton-oculto" id="btn-antes" data-ir="ficha">
+        <span data-campo="antesAhora.boton"></span>
       </button>
     </section>
 
-    <!-- 5 · PUENTE -->
+    <!-- 5 · FICHA TÉCNICA -->
+    <section class="escena" id="escena-ficha" aria-label="Ficha técnica">
+      <article class="ficha aparece" data-d=".15">
+        <header class="ficha-cabeza">
+          <span class="ficha-numero" data-campo="ficha.numero"></span>
+          <div>
+            <p class="eyebrow" data-campo="ficha.titulo"></p>
+            <h2 class="ficha-nombre" data-campo="ficha.nombre"></h2>
+            <p class="ficha-pos" data-campo="ficha.posicion"></p>
+          </div>
+        </header>
+        <span class="ficha-franja tricolor" aria-hidden="true"></span>
+        <ul class="stats" id="stats"></ul>
+        <div class="ficha-general" id="ficha-general">
+          <span>Valoración general</span>
+          <strong id="general-num">0</strong>
+        </div>
+      </article>
+      <button class="boton boton-oculto" id="btn-ficha" data-ir="puente">
+        <span data-campo="ficha.boton"></span>
+      </button>
+    </section>
+
+    <!-- 6 · PUENTE -->
     <section class="escena" id="escena-puente" aria-label="Antes de la carta">
       <div class="puente">
-        <div class="corazon-latido aparece" data-d=".2">
-          <svg viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg>
+        <div class="silbato aparece" data-d=".2" aria-hidden="true">
+          <svg viewBox="0 0 80 56">
+            <path class="silbato-onda" d="M60 8 q8 -6 14 -2" />
+            <path class="silbato-onda" d="M64 16 q8 -2 12 4" />
+            <circle cx="10" cy="12" r="5" class="silbato-aro" />
+            <path class="silbato-cuerpo" d="M8 18 h34 a16 16 0 1 1 -12 26 a16 16 0 0 1 -4 -16 h-18 a4 4 0 0 1 0 -10z" />
+            <circle cx="38" cy="34" r="5" class="silbato-hueco" />
+          </svg>
         </div>
         <h2 class="titulo aparece" data-d=".45" data-campo="puente.titulo"></h2>
-        <p class="texto aparece" data-d=".7" data-campo="puente.texto"></p>
+        <p class="texto-mano aparece" data-d=".7" data-campo="puente.texto"></p>
         <button class="boton aparece" data-d="1" data-ir="carta">
           <span data-campo="puente.boton"></span>
         </button>
       </div>
     </section>
 
-    <!-- 6 · CARTA -->
+    <!-- 7 · CARTA -->
     <section class="escena escena-scroll" id="escena-carta" aria-label="La carta">
       <article class="papel" id="papel">
         <div class="papel-cinta" aria-hidden="true"></div>
@@ -129,22 +175,40 @@
       </div>
     </section>
 
-    <!-- 7 · FINAL -->
+    <!-- 8 · FINAL (gol) -->
     <section class="escena" id="escena-final" aria-label="Final">
       <div class="flotantes" id="flotantes" aria-hidden="true"></div>
       <canvas id="confeti" aria-hidden="true"></canvas>
+      <div class="arco" id="arco" aria-hidden="true">
+        <span class="red"></span>
+        <span class="gol-texto">¡Gol!</span>
+      </div>
       <div class="final">
-        <h2 class="titulo-grande aparece" data-d=".3" data-campo="final.titulo"></h2>
-        <p class="texto aparece" data-d=".8" data-campo="final.texto"></p>
-        <p class="firma-final aparece" data-d="1.1">— <span data-campo="de"></span></p>
-        <button class="boton boton-suave aparece" data-d="1.5" data-ir="sobre">
+        <h2 class="titulo-grande" data-campo="final.titulo"></h2>
+        <p class="texto aparece-final" data-campo="final.texto"></p>
+        <p class="firma-final aparece-final" data-campo="final.firma"></p>
+        <button class="boton boton-suave aparece-final" data-ir="sobre">
           <span data-campo="final.boton"></span>
         </button>
       </div>
-      <p class="toca toca-final aparece" data-d="2.2" data-campo="final.toca"></p>
+      <button class="pelota" id="pelota" aria-label="Patear la pelota">
+        <span class="pelota-giro">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" class="pelota-cuero" />
+            <path class="pelota-gajo" d="M32 19 l11 8 -4 13 h-14 l-4 -13z" />
+            <path class="pelota-linea" d="M32 19 V4 M43 27 l13 -5 M39 40 l9 12 M25 40 l-9 12 M21 27 l-13 -5" />
+            <path class="pelota-gajo" d="M27 3.5 l5 2.5 5 -2.5 a30 30 0 0 0 -10 0z M57 18 l-1 5 3 5 a30 30 0 0 0 -2 -10z M52 52 l-4 0 -2 6 a30 30 0 0 0 6 -6z M12 52 l4 0 2 6 a30 30 0 0 1 -6 -6z M7 18 l1 5 -3 5 a30 30 0 0 1 2 -10z" />
+          </svg>
+        </span>
+      </button>
+      <p class="toca toca-final" id="toca-final" data-campo="final.toca"></p>
     </section>
 
   </main>
+
+  <!-- pelotas, pizzas y fotos que saltan al tocar la pantalla -->
+  <div class="lanzados" id="lanzados" aria-hidden="true"></div>
+  <span class="franja-it tricolor" aria-hidden="true"></span>
 
   <audio id="audio" loop preload="none"></audio>
 

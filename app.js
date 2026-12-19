@@ -1,5 +1,5 @@
 /* =========================================================
-   Carta · lógica de escenas, fotos, carta y efectos
+   Carta · lógica de escenas, fotos, ficha, carta y efectos
    ========================================================= */
 (() => {
   "use strict";
@@ -10,6 +10,13 @@
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const vibrar = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
   const lista = (v) => (Array.isArray(v) ? v : []);
+  const texto = (v) => (typeof v === "string" ? v : "");
+  const elem = (tag, clase, contenido) => {
+    const el = document.createElement(tag);
+    if (clase) el.className = clase;
+    if (contenido != null) el.textContent = contenido;
+    return el;
+  };
 
   /* ---------- Retrasos de entrada (data-d) ----------
      Se ponen desde acá y no con style="" en el HTML para que la
@@ -20,7 +27,7 @@
   const leer = (ruta) => ruta.split(".").reduce((o, k) => (o == null ? o : o[k]), C);
   $$("[data-campo]").forEach((el) => {
     const v = leer(el.dataset.campo);
-    if (typeof v === "string" && v !== "") el.textContent = v;
+    if ((typeof v === "string" && v !== "") || typeof v === "number") el.textContent = v;
   });
   if (C.para) document.title = `Una carta para ${C.para}`;
 
@@ -49,7 +56,6 @@
     actual = nombre;
     document.body.dataset.escena = nombre;
     nueva.classList.remove("saliendo");
-    // pequeño respiro para que la transición se note
     requestAnimationFrame(() => {
       nueva.classList.add("activa");
       nueva.focus({ preventScroll: true });
@@ -62,28 +68,61 @@
     }, 900);
   }
 
+  // Efectos que corren antes de cambiar de escena; devuelven la espera en ms
+  const efectos = {
+    cortar() {
+      $("#entrada").classList.add("cortada");
+      vibrar([10, 40, 10]);
+      return reducido ? 0 : 750;
+    },
+  };
+
   // Botones con data-ir
   $$("[data-ir]").forEach((b) =>
     b.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (cambiando) return;
       onda(e, b);
       vibrar();
-      setTimeout(() => ir(b.dataset.ir), reducido ? 0 : 260);
+      const efecto = efectos[b.dataset.efecto];
+      const espera = efecto ? efecto() : reducido ? 0 : 260;
+      setTimeout(() => ir(b.dataset.ir), espera);
     })
   );
 
-  // Onda al tocar un botón
   function onda(e, el) {
     if (!el.classList.contains("boton")) return;
     const r = el.getBoundingClientRect();
     const d = Math.max(r.width, r.height);
-    const s = document.createElement("span");
-    s.className = "onda";
+    const s = elem("span", "onda");
     s.style.width = s.style.height = d + "px";
     s.style.left = (e.clientX || r.left + r.width / 2) - r.left - d / 2 + "px";
     s.style.top = (e.clientY || r.top + r.height / 2) - r.top - d / 2 + "px";
     el.appendChild(s);
     setTimeout(() => s.remove(), 700);
+  }
+
+  // Imagen con marco vacío si no carga
+  const iconoCamara =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg>';
+  function ponerFoto(marco, src, alt, etiquetaVacia, alCargar) {
+    const vacia = elem("div", "foto-vacia");
+    vacia.innerHTML = iconoCamara;
+    vacia.appendChild(elem("small", null, etiquetaVacia));
+    marco.appendChild(vacia);
+    if (!src) return;
+    const img = new Image();
+    img.alt = alt;
+    img.decoding = "async";
+    img.draggable = false;
+    img.onload = () => {
+      img.classList.add("cargada");
+      vacia.remove();
+      if (alCargar) alCargar(img);
+    };
+    img.onerror = () => img.remove();
+    img.src = src;
+    marco.appendChild(img);
   }
 
   /* ---------- 1 · Sobre ---------- */
@@ -94,57 +133,52 @@
     vibrar(15);
     musica.iniciar();
     chispas.estallido(sobre);
-    setTimeout(() => ir("invitacion"), reducido ? 300 : 1700);
+    setTimeout(() => ir("entrada"), reducido ? 300 : 1700);
   });
 
-  /* ---------- 3 · Fotos ---------- */
-  const fotos = lista(C.fotos);
+  /* ---------- 2 · Entrada ---------- */
+  const datos = $("#entrada-datos");
+  lista(C.entrada && C.entrada.datos).forEach((par) => {
+    if (!Array.isArray(par)) return;
+    const caja = elem("div");
+    caja.append(elem("dt", null, texto(par[0])), elem("dd", null, texto(par[1])));
+    datos.appendChild(caja);
+  });
+  alEntrar.entrada = () => $("#entrada").classList.remove("cortada");
+
+  /* ---------- 3 · Fotos (figuritas) ---------- */
+  const fotos = lista(C.fotos).filter((f) => f && typeof f === "object");
   const mesa = $("#mesa");
   const progreso = $("#progreso");
   const contador = $("#contador");
   const tocaFotos = $("#toca-fotos");
   const escFotos = escenas.fotos;
-  const cargadas = [];          // rutas de las fotos que existen, para el final
-  const salidasDerecha = new Set(); // fotos que se tiraron hacia la derecha
+  const cargadas = [];
+  const salidasDerecha = new Set();
   let iFoto = 0;
 
-  const iconoCamara =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/></svg>';
-
   const tarjetas = fotos.map((f, i) => {
-    const el = document.createElement("figure");
-    el.className = "polaroid";
+    const el = elem("figure", "figurita");
     const r = Math.random() * 6 - 3;
     el.style.setProperty("--r", r.toFixed(2) + "deg");
     el.style.setProperty("--r-sign", r >= 0 ? 1 : -1);
-    el.innerHTML = `
-      <span class="cinta" aria-hidden="true"></span>
-      <div class="polaroid-marco">
-        <div class="foto-vacia">${iconoCamara}<small></small></div>
-      </div>
-      <figcaption class="polaroid-texto"></figcaption>`;
-    el.querySelector(".foto-vacia small").textContent = `foto ${i + 1}`;
-    el.querySelector(".polaroid-texto").textContent = (f && f.texto) || "";
 
-    if (f && typeof f.src === "string" && f.src) {
-      const img = new Image();
-      img.alt = f.texto || `Foto ${i + 1}`;
-      img.decoding = "async";
-      img.draggable = false;
-      img.onload = () => {
-        img.classList.add("cargada");
-        const vacia = el.querySelector(".foto-vacia");
-        if (vacia) vacia.remove();
-        cargadas[i] = f.src;
-      };
-      img.onerror = () => img.remove();
-      img.src = f.src;
-      el.querySelector(".polaroid-marco").appendChild(img);
-    }
+    const cabeza = elem("div", "figurita-cabeza");
+    cabeza.append(elem("span", "figurita-num", String(i + 1).padStart(2, "0")), elem("span", "figurita-escudo"));
+    cabeza.lastChild.setAttribute("aria-hidden", "true");
+    const marco = elem("div", "figurita-marco");
+    const pie = elem("figcaption", "figurita-texto", texto(f.texto));
+    el.append(cabeza, marco, pie);
+
+    ponerFoto(marco, texto(f.src), texto(f.texto) || `Foto ${i + 1}`, `foto ${i + 1}`, (img) => {
+      // el marco toma la forma de la foto (horizontal o vertical)
+      marco.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(3));
+      cargadas[i] = f.src;
+    });
     mesa.appendChild(el);
 
-    const barra = document.createElement("span");
-    barra.appendChild(document.createElement("i"));
+    const barra = elem("span");
+    barra.appendChild(elem("i"));
     progreso.appendChild(barra);
     return el;
   });
@@ -166,7 +200,7 @@
     contador.textContent = fotos.length ? `${iFoto + 1}/${fotos.length}` : "";
   }
 
-  // dir: 1 adelante, -1 atrás. haciaDerecha: hacia dónde sale volando la foto.
+  // dir: 1 adelante, -1 atrás. haciaDerecha: hacia dónde sale volando.
   function moverFoto(dir, haciaDerecha = false) {
     if (actual !== "fotos" || cambiando) return;
     tocaFotos.classList.add("oculta");
@@ -174,12 +208,11 @@
     if (dir > 0) {
       if (haciaDerecha) salidasDerecha.add(iFoto); else salidasDerecha.delete(iFoto);
       if (iFoto >= fotos.length - 1) {
-        // última foto: que salga volando mientras cambia la escena
         const t = tarjetas[iFoto];
         t.classList.remove("actual", "arrastrando");
         t.classList.add("pasada");
         t.classList.toggle("hacia-derecha", haciaDerecha);
-        return ir("cualidades");
+        return ir("antes");
       }
     } else if (iFoto === 0) {
       return;
@@ -195,7 +228,7 @@
     });
   });
 
-  // Arrastrar la foto con el dedo: si se suelta lejos, sale volando
+  // Arrastrar la figurita: si se suelta lejos, sale volando
   const UMBRAL = 70;
   let arrastre = null;
   let deslizo = false;
@@ -223,12 +256,12 @@
     const { activo, dx } = arrastre;
     arrastre = null;
     if (!activo) return;
-    deslizo = true; // que este gesto no cuente además como un toque
+    deslizo = true;
     setTimeout(() => (deslizo = false), 50);
-    const t = tarjetas[iFoto];
     if (e.type !== "pointercancel" && Math.abs(dx) > UMBRAL) {
       moverFoto(1, dx > 0);
     } else {
+      const t = tarjetas[iFoto];
       t.classList.remove("arrastrando");
       t.style.setProperty("--dx", 0);
     }
@@ -244,101 +277,124 @@
   });
 
   alEntrar.fotos = () => {
-    if (!fotos.length) return setTimeout(() => ir("cualidades"), 950);
+    if (!fotos.length) return setTimeout(() => ir("antes"), 950);
     pintarFotos();
   };
 
-  /* ---------- 4 · Cualidades ---------- */
-  const palabras = lista(C.cualidades && C.cualidades.palabras).filter((p) => typeof p === "string" && p);
-  const cajaPalabras = $("#palabras");
-  const cajaPuntos = $("#puntos");
-  const btnCualidades = $("#btn-cualidades");
-  const escCualidades = escenas.cualidades;
-  let iPal = -1;
-  let relojPal = null;
+  /* ---------- 4 · Antes y ahora ---------- */
+  const AA = C.antesAhora || {};
+  const comparacion = $("#comparacion");
+  const pieTiempo = $(".pie-tiempo");
+  const btnAntes = $("#btn-antes");
+  ponerFoto($("#marco-antes"), texto(AA.antes && AA.antes.src), "Nosotros de chicos", "antes");
+  ponerFoto($("#marco-ahora"), texto(AA.ahora && AA.ahora.src), "Nosotros ahora", "ahora");
+  let pasoAA = 0;
+  let relojAA = null;
 
-  const elPalabras = palabras.map((texto) => {
-    const el = document.createElement("p");
-    el.className = "palabra";
-    const lector = document.createElement("span");
-    lector.className = "solo-lector";
-    lector.textContent = texto;
-    const letras = document.createElement("span");
-    letras.setAttribute("aria-hidden", "true");
-    [...texto].forEach((ch, i) => {
-      const l = document.createElement("span");
-      l.className = "letra";
-      l.textContent = ch === " " ? " " : ch;
-      l.style.setProperty("--i", i);
-      letras.appendChild(l);
-    });
-    el.append(lector, letras);
-    cajaPalabras.appendChild(el);
-    cajaPuntos.appendChild(document.createElement("i"));
-    return el;
+  function siguientePasoAA() {
+    clearTimeout(relojAA);
+    if (pasoAA >= 3) return;
+    pasoAA++;
+    if (pasoAA <= 2) comparacion.classList.add("paso" + pasoAA);
+    if (pasoAA === 2) vibrar(12);
+    if (pasoAA === 3) {
+      pieTiempo.classList.add("visible");
+      setTimeout(() => btnAntes.classList.remove("boton-oculto"), reducido ? 0 : 500);
+      return;
+    }
+    relojAA = setTimeout(siguientePasoAA, reducido ? 400 : pasoAA === 1 ? 1500 : 1300);
+  }
+  alEntrar.antes = () => {
+    pasoAA = 0;
+    comparacion.classList.remove("paso1", "paso2");
+    pieTiempo.classList.remove("visible");
+    btnAntes.classList.add("boton-oculto");
+    relojAA = setTimeout(siguientePasoAA, reducido ? 100 : 500);
+  };
+  alSalir.antes = () => clearTimeout(relojAA);
+  escenas.antes.addEventListener("click", () => {
+    if (actual === "antes" && pasoAA > 0) siguientePasoAA();
   });
-  const elPuntos = $$("i", cajaPuntos);
 
-  function siguientePalabra() {
-    clearTimeout(relojPal);
-    if (iPal >= palabras.length - 1) return;
-    if (elPalabras[iPal]) {
-      elPalabras[iPal].classList.remove("visible");
-      elPalabras[iPal].classList.add("fuera");
-    }
-    iPal++;
-    elPalabras[iPal].classList.remove("fuera");
-    elPalabras[iPal].classList.add("visible");
-    elPuntos.forEach((p, i) => p.classList.toggle("hecho", i <= iPal));
-    vibrar(6);
-    if (iPal === palabras.length - 1) {
-      elPalabras[iPal].classList.add("ultima");
-      relojPal = setTimeout(() => btnCualidades.classList.remove("boton-oculto"), reducido ? 200 : 1300);
-    } else {
-      relojPal = setTimeout(siguientePalabra, reducido ? 2200 : 1700);
-    }
+  /* ---------- 5 · Ficha técnica ---------- */
+  const F = C.ficha || {};
+  const cajaStats = $("#stats");
+  const fichaGeneral = $("#ficha-general");
+  const generalNum = $("#general-num");
+  const btnFicha = $("#btn-ficha");
+  const relojesFicha = [];
+  const stats = lista(F.stats)
+    .filter((s) => s && typeof s.nombre === "string")
+    .map((s) => {
+      const valor = Math.max(0, Math.min(100, Number(s.valor) || 0));
+      const li = elem("li", "stat");
+      const num = elem("span", "stat-valor", "0");
+      const barra = elem("span", "stat-barra");
+      const relleno = elem("i");
+      barra.appendChild(relleno);
+      li.style.setProperty("--v", valor);
+      li.append(elem("span", "stat-nombre", s.nombre), num, barra);
+      if (typeof s.nota === "string" && s.nota) {
+        li.classList.add("picante");
+        li.appendChild(elem("small", "stat-nota", s.nota));
+      }
+      cajaStats.appendChild(li);
+      return { li, num, valor };
+    });
+
+  function contar(el, hasta, ms) {
+    if (reducido) { el.textContent = hasta; return; }
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      const p = Math.min(1, (ahora - t0) / ms);
+      el.textContent = Math.round(hasta * (1 - Math.pow(1 - p, 3)));
+      if (p < 1 && actual === "ficha") requestAnimationFrame(paso);
+      else el.textContent = hasta;
+    };
+    requestAnimationFrame(paso);
   }
 
-  alEntrar.cualidades = () => {
-    if (!palabras.length) return setTimeout(() => ir("puente"), 950);
-    iPal = -1;
-    btnCualidades.classList.add("boton-oculto");
-    elPalabras.forEach((el) => el.classList.remove("visible", "fuera", "ultima"));
-    elPuntos.forEach((p) => p.classList.remove("hecho"));
-    relojPal = setTimeout(siguientePalabra, reducido ? 100 : 700);
+  alEntrar.ficha = () => {
+    relojesFicha.forEach(clearTimeout);
+    relojesFicha.length = 0;
+    btnFicha.classList.add("boton-oculto");
+    fichaGeneral.classList.remove("visible");
+    generalNum.textContent = "0";
+    stats.forEach((s) => { s.li.classList.remove("lleno"); s.num.textContent = "0"; });
+    const base = reducido ? 0 : 900;
+    const paso = reducido ? 0 : 420;
+    stats.forEach((s, i) => {
+      relojesFicha.push(setTimeout(() => {
+        s.li.classList.add("lleno");
+        contar(s.num, s.valor, 1000);
+        vibrar(5);
+      }, base + i * paso));
+    });
+    const fin = base + stats.length * paso + (reducido ? 0 : 700);
+    relojesFicha.push(setTimeout(() => {
+      generalNum.textContent = Number(F.general) || "";
+      fichaGeneral.classList.add("visible");
+      vibrar(15);
+    }, fin));
+    relojesFicha.push(setTimeout(() => btnFicha.classList.remove("boton-oculto"), fin + (reducido ? 0 : 600)));
   };
-  alSalir.cualidades = () => clearTimeout(relojPal);
-  // tocar la pantalla adelanta a la palabra siguiente
-  escCualidades.addEventListener("click", () => {
-    if (actual === "cualidades" && iPal >= 0) siguientePalabra();
-  });
+  alSalir.ficha = () => relojesFicha.forEach(clearTimeout);
 
-  /* ---------- 6 · Carta ---------- */
+  /* ---------- 7 · Carta ---------- */
   const cuerpo = $("#cuerpo-carta");
   lista(C.carta && C.carta.parrafos).forEach((item) => {
     if (typeof item === "string") {
-      const p = document.createElement("p");
-      p.className = "revela";
-      p.textContent = item;
-      cuerpo.appendChild(p);
+      cuerpo.appendChild(elem("p", "revela", item));
     } else if (item && typeof item.cita === "string") {
-      const bq = document.createElement("blockquote");
-      bq.className = "cita revela";
-      const p = document.createElement("p");
-      p.textContent = item.cita;
-      bq.appendChild(p);
-      if (typeof item.ref === "string" && item.ref) {
-        const ref = document.createElement("cite");
-        ref.textContent = item.ref;
-        bq.appendChild(ref);
-      }
+      const bq = elem("blockquote", "cita revela");
+      bq.appendChild(elem("p", null, item.cita));
+      if (typeof item.ref === "string" && item.ref) bq.appendChild(elem("cite", null, item.ref));
       cuerpo.appendChild(bq);
     }
   });
   if (!(C.carta && C.carta.posdata)) $("#posdata").remove();
   try {
-    const f = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
-    $("#fecha").textContent = f;
+    $("#fecha").textContent = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
   } catch (_) {}
 
   const escCarta = escenas.carta;
@@ -363,30 +419,32 @@
         }
       });
     }, { root: escCarta, threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
-    // esperar a que el papel se despliegue antes de revelar
     setTimeout(() => revelables.forEach((el) => observador.observe(el)), reducido ? 0 : 1100);
   };
   escCarta.addEventListener("scroll", () => {
     if (escCarta.scrollTop > 40) pistaScroll.classList.add("oculta");
   }, { passive: true });
 
-  /* ---------- 7 · Final ---------- */
-  const flotantes = $("#flotantes");
+  /* ---------- 8 · Final: gol ---------- */
   const escFinal = escenas.final;
-  // lugares alrededor del texto central (en % de la pantalla)
-  const lugares = [[6, 7], [60, 4], [2, 70], [64, 74], [30, 84], [68, 38], [4, 38]];
+  const flotantes = $("#flotantes");
+  const arco = $("#arco");
+  const pelota = $("#pelota");
+  const tocaFinal = $("#toca-final");
+  // abajo, lejos del texto principal
+  const lugares = [[2, 60], [74, 62], [5, 79], [71, 81]];
+  let relojGol = null;
 
   function armarFlotantes() {
     flotantes.textContent = "";
     cargadas.filter(Boolean).slice(0, lugares.length).forEach((src, i) => {
-      const m = document.createElement("div");
-      m.className = "mini";
+      const m = elem("div", "mini");
       const [x, y] = lugares[i];
-      m.style.setProperty("--x", x + Math.random() * 6 + "%");
+      m.style.setProperty("--x", x + Math.random() * 5 + "%");
       m.style.setProperty("--y", y + Math.random() * 4 + "%");
       m.style.setProperty("--r", (Math.random() * 24 - 12).toFixed(1) + "deg");
       m.style.setProperty("--dur", (7 + Math.random() * 5).toFixed(1) + "s");
-      m.style.setProperty("--del", (0.4 + i * 0.25).toFixed(2) + "s");
+      m.style.setProperty("--del", (1.6 + i * 0.25).toFixed(2) + "s");
       const img = new Image();
       img.alt = "";
       img.src = src;
@@ -396,16 +454,114 @@
     });
   }
 
-  alEntrar.final = () => {
-    armarFlotantes();
-    setTimeout(() => confeti.lanzar(), reducido ? 0 : 400);
-  };
-  // tocar la pantalla hace brotar corazones donde tocaste
-  escFinal.addEventListener("pointerdown", (e) => {
-    if (actual !== "final" || e.target.closest("button")) return;
-    confeti.corazones(e.clientX, e.clientY);
-    $(".toca-final", escFinal).classList.add("oculta");
+  // Calcula hacia dónde va la pelota (centro del arco) y la patea
+  function patear() {
+    clearTimeout(relojGol);
+    pelota.classList.remove("pateada", "lista");
+    pelota.style.setProperty("--kx", "0px");
+    void pelota.offsetWidth; // reinicia la animación
+    const a = arco.getBoundingClientRect();
+    const p = pelota.getBoundingClientRect();
+    const dx = (Math.random() - 0.5) * a.width * 0.5;
+    pelota.style.setProperty("--kx", (a.left + a.width / 2 + dx - (p.left + p.width / 2)).toFixed(0) + "px");
+    pelota.style.setProperty("--ky", (a.top + a.height * 0.55 - (p.top + p.height / 2)).toFixed(0) + "px");
+    pelota.classList.add("pateada");
     vibrar(10);
+    relojGol = setTimeout(() => {
+      arco.classList.remove("gol");
+      void arco.offsetWidth;
+      arco.classList.add("gol");
+      escFinal.classList.add("golazo");
+      vibrar([20, 60, 20]);
+      const r = arco.getBoundingClientRect();
+      confeti.estallido(r.left + r.width / 2, r.top + r.height / 2, 60);
+      confeti.lanzar();
+    }, reducido ? 0 : 950);
+  }
+
+  alEntrar.final = () => {
+    escFinal.classList.remove("golazo");
+    arco.classList.remove("gol");
+    pelota.classList.remove("pateada");
+    pelota.classList.add("lista");
+    tocaFinal.classList.remove("oculta");
+    armarFlotantes();
+    relojGol = setTimeout(patear, reducido ? 0 : 1300);
+  };
+  alSalir.final = () => clearTimeout(relojGol);
+
+  pelota.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (actual !== "final") return;
+    tocaFinal.classList.add("oculta");
+    patear();
+  });
+  /* ---------- Toques: saltan pelotas, pizzas y fotos extra ---------- */
+  const SVG_PELOTA = $("#pelota svg").outerHTML;
+  const SVG_PIZZA =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="30" fill="#e3a14a"/><circle cx="32" cy="32" r="30" fill="none" stroke="#c27f2c" stroke-width="2"/>' +
+    '<circle cx="32" cy="32" r="24.5" fill="#d8412b"/><circle cx="32" cy="32" r="23" fill="#f6d36b"/>' +
+    '<path d="M32 9v46M9 32h46M15.7 15.7l32.6 32.6M48.3 15.7L15.7 48.3" stroke="#d9a646" stroke-width="1.3" opacity=".7"/>' +
+    '<g fill="#b8261d"><circle cx="24" cy="21" r="4.2"/><circle cx="41" cy="23" r="4.2"/><circle cx="29" cy="38" r="4.2"/><circle cx="44" cy="41" r="3.6"/><circle cx="19" cy="39" r="3.2"/></g>' +
+    '<g fill="#2f8f3e"><ellipse cx="34" cy="29" rx="3.4" ry="1.7" transform="rotate(30 34 29)"/><ellipse cx="22" cy="30" rx="3.2" ry="1.6" transform="rotate(-25 22 30)"/><ellipse cx="38" cy="47" rx="3.2" ry="1.6" transform="rotate(15 38 47)"/></g>' +
+    "</svg>";
+  const lanzados = $("#lanzados");
+  // lo "principal" de cada pantalla: ahí un toque hace lo suyo, no lanza nada
+  const PRINCIPAL = "button, a, [role='button'], .sobre, .entrada, .figurita, .ficha, .papel, .arco, .comparacion";
+  const extras = lista(C.extras).filter((s) => typeof s === "string" && s);
+  const extrasListas = [];
+  let iExtra = 0;
+
+  // se precargan de a poco, después de que arrancó la página
+  setTimeout(() => {
+    extras.forEach((src, i) => setTimeout(() => {
+      const img = new Image();
+      img.onload = () => extrasListas.push(src);
+      img.src = src;
+    }, i * 150));
+  }, 2500);
+
+  const azar = (a, b) => a + Math.random() * (b - a);
+
+  function lanzar(x, y) {
+    const sorteo = Math.random();
+    let tipo = sorteo < 0.5 ? "pelota" : "pizza";
+    if (extrasListas.length && sorteo < 0.36) tipo = "foto";
+
+    const cosa = elem("div", "lanzado lanzado-" + tipo);
+    const dentro = elem("span");
+    cosa.appendChild(dentro);
+    cosa.style.left = x + "px";
+    cosa.style.top = y + "px";
+    if (tipo === "foto") {
+      const img = new Image();
+      img.alt = "";
+      img.draggable = false;
+      img.src = extrasListas[iExtra++ % extrasListas.length];
+      dentro.appendChild(img);
+      cosa.style.setProperty("--vx", azar(-60, 60).toFixed(0) + "px");
+      cosa.style.setProperty("--alto", azar(-200, -120).toFixed(0) + "px");
+      cosa.style.setProperty("--rot", azar(-25, 25).toFixed(0) + "deg");
+      cosa.style.setProperty("--dur", azar(2.6, 3.1).toFixed(2) + "s");
+    } else {
+      dentro.innerHTML = tipo === "pelota" ? SVG_PELOTA : SVG_PIZZA;
+      cosa.style.setProperty("--tam", azar(42, 62).toFixed(0) + "px");
+      cosa.style.setProperty("--vx", azar(-140, 140).toFixed(0) + "px");
+      cosa.style.setProperty("--alto", azar(-260, -150).toFixed(0) + "px");
+      cosa.style.setProperty("--rot", (azar(360, 720) * (Math.random() < 0.5 ? -1 : 1)).toFixed(0) + "deg");
+      cosa.style.setProperty("--dur", azar(1.4, 1.9).toFixed(2) + "s");
+    }
+    cosa.addEventListener("animationend", (e) => { if (e.target === cosa) cosa.remove(); });
+    lanzados.appendChild(cosa);
+    while (lanzados.children.length > 24) lanzados.firstChild.remove();
+    vibrar(6);
+  }
+
+  document.addEventListener("click", (e) => {
+    if (reducido || actual === "fotos" || e.target.closest(PRINCIPAL)) return;
+    lanzar(e.clientX, e.clientY);
+    if (actual === "final") confeti.estallido(e.clientX, e.clientY, 14);
   });
 
   alEntrar.sobre = () => {
@@ -413,7 +569,6 @@
     iFoto = 0;
     salidasDerecha.clear();
     tocaFotos.classList.remove("oculta");
-    $(".toca-final", escFinal).classList.remove("oculta");
     confeti.parar();
   };
 
@@ -445,7 +600,7 @@
     };
   })();
 
-  /* ---------- Partículas de fondo ---------- */
+  /* ---------- Partículas de fondo (motitas de luz) ---------- */
   const lienzo = $("#particulas");
   const ctx = lienzo.getContext("2d");
   let W = 0, H = 0, DPR = 1;
@@ -457,7 +612,7 @@
     W = innerWidth; H = innerHeight;
     lienzo.width = W * DPR; lienzo.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = Math.round(Math.min(60, (W * H) / 14000));
+    const n = Math.round(Math.min(40, (W * H) / 18000));
     puntos = Array.from({ length: n }, () => nuevoPunto(true));
     confeti.medir();
   }
@@ -465,10 +620,10 @@
     return {
       x: Math.random() * W,
       y: inicio ? Math.random() * H : H + 10,
-      r: Math.random() * 1.8 + 0.4,
+      r: Math.random() * 2 + 0.6,
       v: Math.random() * 0.25 + 0.08,
       fase: Math.random() * Math.PI * 2,
-      a: Math.random() * 0.5 + 0.25,
+      a: Math.random() * 0.5 + 0.35,
     };
   }
 
@@ -483,8 +638,8 @@
         estallidos.push({
           x: cx, y: cy,
           vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 2,
-          vida: 1, r: Math.random() * 2.5 + 1,
-          c: Math.random() > 0.5 ? "243,199,123" : "255,122,156",
+          vida: 1, r: Math.random() * 2.5 + 1.2,
+          c: ["255,255,255", "47,127,191", "246,180,14"][(Math.random() * 3) | 0],
         });
       }
     },
@@ -501,7 +656,7 @@
       if (p.y < -10) Object.assign(p, nuevoPunto(false));
       const brillo = p.a * (0.6 + 0.4 * Math.sin(t * 2 + p.fase));
       ctx.beginPath();
-      ctx.fillStyle = `rgba(255, 232, 190, ${brillo})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${brillo})`;
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -525,69 +680,41 @@
   }
   document.addEventListener("visibilitychange", arrancar);
 
-  /* ---------- Confeti + corazones ---------- */
+  /* ---------- Papelitos (como en la cancha) ---------- */
   const confeti = (() => {
     const cv = $("#confeti");
     const c = cv.getContext("2d");
     let piezas = [];
-    const colores = ["#f3c77b", "#ff7a9c", "#ff9a6b", "#8f7cff", "#fffaf3"];
-    const MAX = 400;
-    function corazon(x, y, s) {
-      c.beginPath();
-      c.moveTo(x, y + s * 0.3);
-      c.bezierCurveTo(x, y, x - s / 2, y, x - s / 2, y + s * 0.3);
-      c.bezierCurveTo(x - s / 2, y + s * 0.6, x, y + s * 0.8, x, y + s);
-      c.bezierCurveTo(x, y + s * 0.8, x + s / 2, y + s * 0.6, x + s / 2, y + s * 0.3);
-      c.bezierCurveTo(x + s / 2, y, x, y, x, y + s * 0.3);
-      c.fill();
-    }
+    const colores = ["#ffffff", "#ffffff", "#6cb4e4", "#2f7fbf", "#bfe3f7", "#009246", "#ce2b37"];
+    const MAX = 500;
+    const color = () => colores[(Math.random() * colores.length) | 0];
+    const papelito = (x, y, vx, vy, g) => ({
+      x, y, vx, vy, g,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25,
+      giro: Math.random() * 6, vg: Math.random() * 0.2 + 0.05,
+      w: Math.random() * 7 + 5, h: Math.random() * 5 + 4,
+      col: color(), vida: 1, fase: Math.random() * 6,
+    });
     return {
       medir() {
         cv.width = W * DPR; cv.height = H * DPR;
         c.setTransform(DPR, 0, 0, DPR, 0, 0);
       },
+      // lluvia de papelitos desde arriba, como cuando sale el equipo
       lanzar() {
         if (reducido) return;
-        const n = Math.min(160, Math.round(W / 3));
-        for (let i = 0; i < n; i++) {
-          const izq = i % 2 === 0;
-          piezas.push({
-            x: izq ? -10 : W + 10,
-            y: H * (0.55 + Math.random() * 0.3),
-            vx: (izq ? 1 : -1) * (Math.random() * 7 + 3),
-            vy: -(Math.random() * 11 + 6),
-            g: 0.22, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
-            w: Math.random() * 8 + 5, h: Math.random() * 5 + 3,
-            col: colores[(Math.random() * colores.length) | 0],
-            cor: Math.random() < 0.22,
-            vida: 1,
-          });
-        }
-        // corazones que suben suave
-        for (let i = 0; i < 18; i++) {
-          piezas.push({
-            x: Math.random() * W, y: H + Math.random() * 200,
-            vx: (Math.random() - 0.5) * 0.6, vy: -(Math.random() * 1.6 + 1),
-            g: 0, rot: 0, vr: 0, w: Math.random() * 14 + 12, h: 0,
-            col: Math.random() > 0.5 ? "#ff7a9c" : "#f3c77b",
-            cor: true, sube: true, vida: 1, fase: Math.random() * 6,
-          });
+        const n = Math.min(170, Math.round(W / 2.4));
+        for (let i = 0; i < n && piezas.length < MAX; i++) {
+          piezas.push(papelito(Math.random() * W, -20 - Math.random() * H * 0.8, (Math.random() - 0.5) * 1.2, Math.random() * 1.5 + 1, 0.02));
         }
       },
-      // ramillete de corazones en un punto (al tocar la pantalla)
-      corazones(x, y) {
-        const n = reducido ? 1 : 9;
-        for (let i = 0; i < n && piezas.length < MAX; i++) {
-          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
-          const vel = reducido ? 0.6 : Math.random() * 3 + 2;
-          piezas.push({
-            x, y,
-            vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel,
-            g: -0.02, rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 0.04,
-            w: Math.random() * 14 + 12, h: 0,
-            col: colores[(Math.random() * 3) | 0],
-            cor: true, sube: true, toque: true, vida: 1, fase: Math.random() * 6,
-          });
+      // ramillete que sale de un punto
+      estallido(x, y, n) {
+        const cant = reducido ? 2 : n;
+        for (let i = 0; i < cant && piezas.length < MAX; i++) {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+          const vel = Math.random() * 6 + 3;
+          piezas.push(papelito(x, y, Math.cos(ang) * vel, Math.sin(ang) * vel, 0.18));
         }
       },
       parar() { piezas = []; c.clearRect(0, 0, W, H); },
@@ -596,18 +723,18 @@
         c.clearRect(0, 0, W, H);
         for (let i = piezas.length - 1; i >= 0; i--) {
           const p = piezas[i];
-          p.vy += p.g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-          if (p.toque) { p.vx *= 0.96; p.vida -= 0.012; }
-          else if (p.sube) { p.x += Math.sin(t * 2 + p.fase) * 0.5; if (p.y < H * 0.25) p.vida -= 0.012; }
-          else if (p.vy > 0) { p.vy = Math.min(p.vy, 3); p.vx *= 0.96; }
-          if (p.y > H + 40 || p.y < -60 || p.vida <= 0) { piezas.splice(i, 1); continue; }
+          p.vy += p.g; p.vx *= 0.985;
+          if (p.vy > 2.2) p.vy = 2.2; // caen planeando
+          p.x += p.vx + Math.sin(t * 3 + p.fase) * 0.6;
+          p.y += p.vy;
+          p.rot += p.vr; p.giro += p.vg;
+          if (p.y > H + 30) { piezas.splice(i, 1); continue; }
           c.save();
-          c.globalAlpha = Math.max(0, p.vida) * (p.sube ? 0.85 : 1);
           c.fillStyle = p.col;
           c.translate(p.x, p.y);
           c.rotate(p.rot);
-          if (p.cor) corazon(0, -p.w / 2, p.w);
-          else c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 3)));
+          c.scale(1, Math.cos(p.giro)); // efecto de que gira en el aire
+          c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           c.restore();
         }
         if (!piezas.length) c.clearRect(0, 0, W, H);

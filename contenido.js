@@ -1,9 +1,8 @@
 /* =========================================================
    CONTENIDO DE LA CARTA — editá solo este archivo
    ---------------------------------------------------------
-   · Fotos: subilas a la carpeta /fotos y poné el nombre acá.
-     Si una foto no existe todavía, se muestra un marco
-     decorado en su lugar (no se rompe nada).
+   · Fotos: van en /fotos. Si una no existe, se ve un marco
+     vacío en su lugar (no se rompe nada).
    · Carta: cada elemento de "parrafos" es un párrafo.
      Para una cita destacada usá { cita: "...", ref: "..." }.
    · Música (opcional): poné un .mp3 en /musica y su ruta acá.
@@ -11,45 +10,95 @@
 
 window.CARTA = {
   para: "Eloy",
-  de: "Leonel",
+  de: "Leo",
 
-  // Pantalla del sobre
+  // 1 · Sobre
   sobre: {
-    sello: "E",                       // letra del sello de lacre
-    subtitulo: "Abrilo cuando tengas un ratito",
+    eyebrow: "Una lettera per",
+    sello: "E",
+    subtitulo: "Abrilo cuando tengas un rato",
   },
 
-  // Pantalla de invitación (antes de las fotos)
-  invitacion: {
-    titulo: "Tenés una invitación",
-    texto: "A un pequeño viaje por algunos momentos que valen la pena recordar.",
-    boton: "Aceptar invitación",
+  // 2 · Pase (tipo ticket de cancha) antes de las fotos
+  entrada: {
+    eyebrow: "Biglietto",
+    numero: "Nº 0017",
+    titulo: "Pase de acceso",
+    partido: "De Leo para Eloy · Antes de la carta, unas fotos",
+    datos: [
+      ["Tribuna", "Los de siempre"],
+      ["Fila", "1"],
+      ["Asiento", "Al lado mío"],
+      ["Hora", "Cuando quieras"],
+      ["Comida", "Pizza, obvio"],
+      ["Origen", "Made in Italy"],
+    ],
+    talon: "Válida para siempre",
+    boton: "Entrar a la cancha",
   },
 
-  // Fotos: se ven una por una, tocando o arrastrando para avanzar
+  // 3 · Fotos (figuritas): se pasan tocando o arrastrando
   fotos: [
-    { src: "fotos/01.jpg", texto: "Acá empezó todo" },
-    { src: "fotos/02.jpg", texto: "Qué día ese, ¿te acordás?" },
-    { src: "fotos/03.jpg", texto: "Siempre riéndonos de cualquier cosa" },
-    { src: "fotos/04.jpg", texto: "En las buenas y en las no tan buenas" },
-    { src: "fotos/05.jpg", texto: "Y lo que nos falta, hermano" },
+    { src: "fotos/01.jpg", texto: "Desde que éramos así de chicos" },
+    { src: "fotos/02.jpg", texto: "Ya ahí no nos quedábamos quietos para una foto" },
+    { src: "fotos/03.jpg", texto: "Pulgar arriba, como siempre" },
+    { src: "fotos/04.jpg", texto: "Arriba de la vuelta al mundo, sin miedo (casi)" },
+    { src: "fotos/05.jpg", texto: "Con los pibes, como tiene que ser" },
   ],
 
-  // Palabras que aparecen una por una después de las fotos
-  cualidades: {
-    titulo: "Lo que veo en vos",
-    palabras: ["Leal", "Atento", "Amable", "Siempre presente", "Un ejemplo", "Mi hermano"],
+  // Fotos extra: salen cuando toca la pantalla fuera de lo principal
+  extras: [
+    "fotos/extra01.jpg",
+    "fotos/extra02.jpg",
+    "fotos/extra03.jpg",
+    "fotos/extra04.jpg",
+    "fotos/extra05.jpg",
+    "fotos/extra06.jpg",
+    "fotos/extra07.jpg",
+    "fotos/extra08.jpg",
+    "fotos/extra09.jpg",
+    "fotos/extra10.jpg",
+    "fotos/extra11.jpg",
+    "fotos/extra12.jpg",
+    "fotos/extra13.jpg",
+    "fotos/extra14.jpg",
+  ],
+
+  // 4 · Antes y ahora (el collage)
+  antesAhora: {
+    titulo: "Pasaron unos años…",
+    antes: { src: "fotos/antes.jpg", etiqueta: "Antes" },
+    ahora: { src: "fotos/ahora.jpg", etiqueta: "Ahora" },
+    pie: "Mismos pibes. Otros trajes.",
     boton: "Seguir",
   },
 
-  // Pantalla puente antes de la carta
+  // 5 · Ficha técnica del jugador
+  ficha: {
+    titulo: "Ficha técnica",
+    nombre: "Eloy",
+    posicion: "Amigo · Fratello",
+    numero: "17",
+    stats: [
+      { nombre: "Lealtad", valor: 99 },
+      { nombre: "Siempre presente", valor: 99 },
+      { nombre: "Buena onda", valor: 97 },
+      { nombre: "Ejemplo", valor: 98 },
+      { nombre: "Hambre de pizza", valor: 99 },
+      { nombre: "Vueltero", valor: 100, nota: "sin comentarios" },
+    ],
+    general: 99,
+    boton: "Seguir",
+  },
+
+  // 6 · Antes de la carta
   puente: {
-    titulo: "Y ahora, lo importante",
+    titulo: "Ahora sí, lo importante",
     texto: "Te escribí algo.",
     boton: "Leer la carta",
   },
 
-  // La carta
+  // 7 · La carta
   carta: {
     saludo: "Elo:",
     parrafos: [
@@ -64,11 +113,12 @@ window.CARTA = {
     posdata: "Dejá de ser tan vueltero, pancho xd",
   },
 
-  // Pantalla final
+  // 8 · Final
   final: {
-    titulo: "Sos mi hermano",
-    texto: "Guardá este link y volvé cada vez que lo necesites.",
-    toca: "tocá la pantalla",
+    titulo: "Siempre en el mismo equipo",
+    texto: "Guardate el link. Cuando haga falta, volvé.",
+    toca: "tocá la pelota… o cualquier lado",
+    firma: "tu hermano... Leo",
     boton: "Ver de nuevo",
   },
 
