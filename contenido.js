@@ -39,11 +39,11 @@ window.CARTA = {
 
   // 3 · Fotos (figuritas): se pasan tocando o arrastrando
   fotos: [
-    { src: "fotos/principal1.jpg", texto: "Cómo empezó" },
-    { src: "fotos/principal2.jpg", texto: "Viendo el partido como si jugáramos nosotros" },
-    { src: "fotos/principal3.jpg", texto: "Los capibara" },
-    { src: "fotos/principal4.jpg", texto: "Carlitos Paz" },
-    { src: "fotos/principal5.jpg", texto: "Los padelistas" },
+    { src: "fotos/foto-principal-1.jpg", texto: "Cómo empezó" },
+    { src: "fotos/foto-principal-2.jpg", texto: "Viendo el partido como si jugáramos nosotros" },
+    { src: "fotos/foto-principal-3.jpg", texto: "Los capibara" },
+    { src: "fotos/foto-principal-4.jpg", texto: "Carlitos Paz" },
+    { src: "fotos/foto-principal-5.jpg", texto: "Los padelistas" },
   ],
 
   // Fotos extra: salen (mezcladas) cuando toca la pantalla fuera de lo principal
@@ -110,7 +110,7 @@ window.CARTA = {
   // 5 bis · Carta TOTY (usa las mismas estadísticas de la ficha)
   toty: {
     titulo: "Equipo del año",
-    foto: "fotos/toty-eloy.png",
+    foto: "fotos/toty-eloy-2.png",
     logo: "fotos/toty-logo.png",
     nombre: "Eloy",
     posicion: "HNO",
