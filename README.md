@@ -36,5 +36,7 @@ El sitio está conectado al repo: cada `git push` a `main` se publica solo en ht
 | `estilos.css` | Diseño y animaciones |
 | `app.js` | Transiciones, figuritas, ficha, carta, gol, toques |
 | `contenido.js` | **Lo que editás vos** |
+| `og.jpg` | Imagen que se ve al compartir el link |
+| `favicon.png` / `apple-touch-icon.png` | Ícono de la pestaña y del celular |
 | `netlify.toml` | Configuración y cabeceras de Netlify |
 | `fotos-originales/` | Tus fotos originales (no se suben: están en `.gitignore`) |
