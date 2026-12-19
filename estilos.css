@@ -638,13 +638,14 @@ body[data-escena="final"] .fondo { --avance: 1; }
 
 /* =========================================================
    5 bis · CARTA TOTY
-   --u es el 1 % del ancho de la carta: todo escala con ella.
+   --u es 1/293 del ancho: las medidas salen de la carta de referencia
+   (293 x 463) y todo escala con ella.
    ========================================================= */
 #escena-toty .titulo-display { margin-bottom: 1.3rem; position: relative; z-index: 1; }
 .toty-escenario {
   --w: min(76vw, 310px);
-  --u: calc(var(--w) / 100);
-  position: relative; flex: none; width: var(--w); height: calc(var(--w) * 1.5);
+  --u: calc(var(--w) / 293);
+  position: relative; flex: none; width: var(--w); height: calc(var(--u) * 463);
 }
 @media (max-height: 740px) { .toty-escenario { --w: min(66vw, 260px); } }
 @media (max-height: 600px) { .toty-escenario { --w: 200px; } }
@@ -681,66 +682,90 @@ body[data-escena="final"] .fondo { --avance: 1; }
 }
 @keyframes toty-gira { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 .toty-cara, .toty-interior {
-  --forma: polygon(50.0% 0.0%, 52.9% 1.6%, 56.5% 2.9%, 60.7% 3.8%, 65.4% 4.2%, 70.6% 4.3%, 76.1% 3.9%, 82.0% 3.0%, 83.3% 4.9%, 85.3% 6.8%, 88.0% 8.4%, 91.3% 9.7%, 95.3% 10.8%, 100.0% 11.5%, 100.0% 84.0%, 98.3% 86.6%, 94.7% 88.8%, 89.7% 90.6%, 83.6% 92.2%, 76.8% 93.7%, 69.6% 95.1%, 62.5% 96.5%, 55.9% 98.2%, 50.0% 100.0%, 44.1% 98.2%, 37.5% 96.5%, 30.4% 95.1%, 23.2% 93.7%, 16.4% 92.2%, 10.3% 90.6%, 5.3% 88.8%, 1.7% 86.6%, 0.0% 84.0%, 0.0% 11.5%, 4.7% 10.8%, 8.7% 9.7%, 12.0% 8.4%, 14.7% 6.8%, 16.7% 4.9%, 18.0% 3.0%, 23.9% 3.9%, 29.4% 4.3%, 34.6% 4.2%, 39.3% 3.8%, 43.5% 2.9%, 47.1% 1.6%);
+  --forma: polygon(50.0% 0.0%, 49.3% 0.8%, 48.4% 1.6%, 47.3% 2.4%, 46.0% 3.1%, 44.4% 3.6%, 42.7% 3.8%, 41.6% 3.7%, 40.6% 3.5%, 39.9% 3.1%, 39.3% 2.6%, 38.8% 1.9%, 38.4% 1.2%, 35.7% 1.2%, 33.1% 1.5%, 30.6% 2.0%, 28.2% 2.7%, 25.8% 3.5%, 23.6% 4.5%, 21.5% 5.6%, 19.1% 6.9%, 16.7% 8.1%, 14.3% 9.3%, 11.8% 10.4%, 9.1% 11.4%, 6.3% 12.3%, 3.3% 13.1%, 0.0% 13.7%, 0.0% 83.6%, 0.2% 85.2%, 0.8% 86.4%, 1.9% 87.5%, 3.4% 88.4%, 5.4% 89.0%, 7.8% 89.6%, 13.5% 90.7%, 19.6% 91.8%, 26.1% 93.1%, 32.6% 94.5%, 38.9% 96.1%, 44.8% 97.9%, 50.0% 100.0%, 55.2% 97.9%, 61.1% 96.1%, 67.4% 94.5%, 73.9% 93.1%, 80.4% 91.8%, 86.5% 90.7%, 92.2% 89.6%, 94.6% 89.0%, 96.6% 88.4%, 98.1% 87.5%, 99.2% 86.4%, 99.8% 85.2%, 100.0% 83.6%, 100.0% 13.7%, 96.7% 13.1%, 93.7% 12.3%, 90.9% 11.4%, 88.2% 10.4%, 85.7% 9.3%, 83.3% 8.1%, 80.9% 6.9%, 78.5% 5.6%, 76.4% 4.5%, 74.2% 3.5%, 71.8% 2.7%, 69.4% 2.0%, 66.9% 1.5%, 64.3% 1.2%, 61.6% 1.2%, 61.2% 1.9%, 60.7% 2.6%, 60.1% 3.1%, 59.4% 3.5%, 58.4% 3.7%, 57.3% 3.8%, 55.6% 3.6%, 54.0% 3.1%, 52.7% 2.4%, 51.6% 1.6%, 50.7% 0.8%);
   position: absolute; -webkit-clip-path: var(--forma); clip-path: var(--forma);
 }
 .toty-cara {
   top: 0; right: 0; bottom: 0; left: 0;
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
-  background: linear-gradient(135deg, #fff6dc, #f3c36a 22%, #fff1c9 45%, #d9934f 70%, #ffe9b8);
+  background: linear-gradient(125deg, #f4f7ff, #8f9dc8 20%, #e6ebff 42%, #6f7ca8 62%, #dbe2fb 82%, #8f9dc8);
 }
 .toty-interior {
-  top: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); bottom: calc(var(--u) * 1.6); left: calc(var(--u) * 1.4);
-  overflow: hidden; background: linear-gradient(160deg, #2f6df0, #0f2f96 60%);
+  top: calc(var(--u) * 2.4); right: calc(var(--u) * 2.2); bottom: calc(var(--u) * 2.6); left: calc(var(--u) * 2.2);
+  overflow: hidden; background: #0a0b0f;
 }
 .toty-dorso { transform: rotateY(180deg); }
-.toty-dorso .toty-interior { background: radial-gradient(circle at 50% 45%, #2b62d8, #0b1f5c 75%); }
+.toty-dorso .toty-interior { background: radial-gradient(circle at 50% 45%, #2b5bd0, #0d1b52 75%); }
 .toty-dorso svg { position: absolute; left: 28%; top: 34%; width: 44%; }
-.toty-cristal { position: absolute; top: 0; left: 0; width: 100%; height: 54%; }
+.toty-cristal { position: absolute; top: 0; left: 0; width: 100%; height: calc(var(--u) * 231); }
 .toty-foto {
-  position: absolute; right: calc(var(--u) * -1.5); top: calc(var(--u) * 6.5);
-  width: calc(var(--u) * 87); height: auto;
+  position: absolute; left: calc(var(--u) * 121); top: calc(var(--u) * 30);
+  width: calc(var(--u) * 164); height: auto;
+  filter: drop-shadow(0 0 calc(var(--u) * 5) rgba(8, 18, 66, .55));
   opacity: 0; transform: translateY(18%) scale(.94);
   transition: opacity .5s ease, transform .9s var(--ease-elastico);
 }
 .viva .toty-foto { opacity: 1; transform: none; }
+.toty-frente { font-family: "Titillium Web", var(--f-texto); color: #e3e7ff; }
 .toty-col {
-  position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 18); width: calc(var(--u) * 21);
-  text-align: center; color: #fff4d6;
-  text-shadow: 0 2px 6px rgba(5, 16, 60, .6);
+  position: absolute; left: calc(var(--u) * 37); top: calc(var(--u) * 37); width: calc(var(--u) * 80);
+  text-align: center;
   opacity: 0; transform: translateX(-20%);
   transition: opacity .5s ease .25s, transform .7s var(--ease-elastico) .25s;
 }
 .viva .toty-col { opacity: 1; transform: none; }
-.toty-general { font-family: var(--f-display); font-size: calc(var(--u) * 19); line-height: .85; }
-.toty-pos { font-family: var(--f-display); font-size: calc(var(--u) * 9); line-height: 1; letter-spacing: .04em; }
-.toty-escudo { display: block; width: calc(var(--u) * 14); margin: calc(var(--u) * 1.5) auto; filter: drop-shadow(0 2px 4px rgba(5, 16, 60, .5)); }
-.toty-bandera { width: calc(var(--u) * 16); height: calc(var(--u) * 10); margin: 0 auto; border-radius: 2px; box-shadow: 0 2px 5px rgba(5, 16, 60, .5); }
-.toty-panel {
-  position: absolute; left: 0; right: 0; top: 50.5%; bottom: 0;
-  padding: calc(var(--u) * 2.5) calc(var(--u) * 9) 0;
-  background: linear-gradient(180deg, #14224d, #070d22 85%);
-  border-top: calc(var(--u) * .7) solid #f3c36a;
-  color: #fff; text-align: center;
+.toty-general { font-weight: 600; font-size: calc(var(--u) * 42); line-height: calc(var(--u) * 38); }
+.toty-pos { font-weight: 600; font-size: calc(var(--u) * 26); line-height: calc(var(--u) * 24); }
+/* el logo adaptado a escudo de club, con borde plateado */
+.toty-escudo, .toty-escudo > span {
+  -webkit-clip-path: polygon(0 4%, 25% 2.5%, 50% 0, 75% 2.5%, 100% 4%, 100% 60%, 97% 72%, 88% 83%, 72% 92%, 50% 100%, 28% 92%, 12% 83%, 3% 72%, 0 60%);
+  clip-path: polygon(0 4%, 25% 2.5%, 50% 0, 75% 2.5%, 100% 4%, 100% 60%, 97% 72%, 88% 83%, 72% 92%, 50% 100%, 28% 92%, 12% 83%, 3% 72%, 0 60%);
 }
-.toty-nombre { font-family: var(--f-display); font-size: calc(var(--u) * 14); line-height: 1; letter-spacing: .08em; color: #fff4d6; }
+.toty-escudo {
+  position: relative;
+  width: calc(var(--u) * 55); height: calc(var(--u) * 62); margin: calc(var(--u) * 5) auto calc(var(--u) * 8);
+  background: linear-gradient(135deg, #fff, #a9b6dd 45%, #f1f4ff 60%, #8795c2);
+}
+.toty-escudo > span {
+  position: absolute; top: calc(var(--u) * 2.2); right: calc(var(--u) * 2.2); bottom: calc(var(--u) * 2.4); left: calc(var(--u) * 2.2);
+  background: #4a6da7;
+}
+.toty-escudo img { display: block; width: 100%; margin-top: calc(var(--u) * 1); }
+.toty-bandera { width: calc(var(--u) * 66); height: calc(var(--u) * 42); margin: 0 auto; }
+.toty-panel {
+  position: absolute; left: 0; right: 0; top: calc(var(--u) * 230); bottom: 0;
+  background:
+    linear-gradient(115deg, transparent 22%, rgba(150, 150, 130, .1) 34%, transparent 44%, transparent 58%, rgba(150, 150, 130, .08) 68%, transparent 78%),
+    linear-gradient(180deg, transparent calc(var(--u) * 150), rgba(40, 62, 60, .45) calc(var(--u) * 152), rgba(26, 38, 38, .55)),
+    #090a0d;
+}
+.toty-nombre {
+  height: calc(var(--u) * 39); line-height: calc(var(--u) * 38);
+  font-weight: 600; font-size: calc(var(--u) * 30); text-transform: uppercase; text-align: center;
+  background: linear-gradient(90deg, #0c1119, #232a3a 14%, #1c2231 50%, #232a3a 86%, #0c1119);
+  box-shadow: inset 0 calc(var(--u) * 1.5) 0 #2a3347, 0 calc(var(--u) * 1) 0 #000;
+}
 .toty .toty-stats {
-  display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 5); row-gap: calc(var(--u) * .4);
-  margin-top: calc(var(--u) * 1.5); padding-top: calc(var(--u) * 2);
-  border-top: 1px solid rgba(243, 195, 106, .5);
+  position: absolute; left: calc(var(--u) * 5); top: calc(var(--u) * 39);
+  display: grid; grid-template-columns: calc(var(--u) * 124) calc(var(--u) * 135);
 }
 .toty .toty-stat {
-  display: flex; align-items: baseline; justify-content: center; gap: calc(var(--u) * 2);
-  font-family: var(--f-display); font-size: calc(var(--u) * 10.5); line-height: 1.08;
+  display: flex; align-items: center; gap: calc(var(--u) * 6);
+  height: calc(var(--u) * 37.5); font-size: calc(var(--u) * 29); line-height: 1; text-transform: uppercase;
   opacity: 0; transform: scale(1.8); transition: opacity .3s ease, transform .45s var(--ease-elastico);
 }
 .toty .toty-stat.lleno { opacity: 1; transform: none; }
-.toty-stat b { font-weight: 400; color: #ffd98a; min-width: 2.1ch; text-align: right; }
-.toty-stat i { font-style: normal; letter-spacing: .04em; min-width: 3ch; text-align: left; }
-.toty-pie { margin-top: calc(var(--u) * 1.6); font-family: var(--f-mano); font-weight: 700; font-size: calc(var(--u) * 8.5); line-height: 1; color: #ffd98a; }
+.toty-stat b { flex: none; width: calc(var(--u) * 64); font-weight: 700; text-align: right; }
+.toty-stat i { font-style: normal; font-weight: 300; }
+.toty .toty-pie {
+  position: absolute; left: 0; right: 0; top: calc(var(--u) * 155);
+  display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 12);
+  font-weight: 600; font-size: calc(var(--u) * 26); line-height: 1; text-transform: uppercase;
+}
+.toty-pie svg { width: calc(var(--u) * 26); height: calc(var(--u) * 36); }
 .toty-brillo {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
-  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, .5) 49%, rgba(255, 224, 170, .35) 54%, transparent 64%);
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, .5) 49%, rgba(190, 210, 255, .35) 54%, transparent 64%);
   transform: translateX(-110%);
 }
 .viva .toty-brillo { animation: toty-brillo 4.2s ease-in-out .2s infinite; }

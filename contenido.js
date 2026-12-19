@@ -111,6 +111,7 @@ window.CARTA = {
   toty: {
     titulo: "Equipo del año",
     foto: "fotos/toty-eloy.png",
+    logo: "fotos/toty-logo.png",
     nombre: "Eloy",
     posicion: "HNO",
     pie: "Fratello",

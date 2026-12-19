@@ -391,6 +391,7 @@
   const btnToty = $("#btn-toty");
   const relojesToty = [];
   if (texto(T.foto)) totyFoto.src = T.foto; else totyFoto.remove();
+  if (texto(T.logo)) $("#toty-logo").src = T.logo; else $(".toty-escudo").remove();
   const totyStats = stats.map((s) => {
     const fila = elem("span", "toty-stat");
     const num = elem("b", null, "0");

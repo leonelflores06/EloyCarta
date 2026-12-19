@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌅</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=Titillium+Web:wght@300;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilos.css" />
 </head>
 <body>
@@ -149,35 +149,43 @@
             <span class="toty-giro">
               <span class="toty-cara toty-dorso">
                 <span class="toty-interior">
-                  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#ffd98a" stroke-width="1.5" /><path d="M32 9 a23 23 0 0 1 0 46z" fill="#ffd98a" /></svg>
+                  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#dfe5ff" stroke-width="1.5" /><path d="M32 9 a23 23 0 0 1 0 46z" fill="#dfe5ff" /></svg>
                 </span>
               </span>
               <span class="toty-cara toty-frente">
                 <span class="toty-interior">
-                  <svg class="toty-cristal" viewBox="0 0 100 80" preserveAspectRatio="none">
-                    <path fill="#3d7bf0" opacity=".55" d="M0 0 H38 L22 30z" /><path fill="#1237a8" opacity=".6" d="M38 0 H74 L50 34z" />
-                    <path fill="#6ea4ff" opacity=".5" d="M74 0 H100 V26z" /><path fill="#0c2c8c" opacity=".6" d="M0 12 L22 30 L0 52z" />
-                    <path fill="#5b93fb" opacity=".45" d="M22 30 L50 34 L30 62z" /><path fill="#8bb8ff" opacity=".4" d="M50 34 L100 26 L72 58z" />
-                    <path fill="#0f319b" opacity=".6" d="M0 52 L30 62 L12 80 H0z" /><path fill="#2f69e0" opacity=".5" d="M30 62 L72 58 L54 80 H12z" />
-                    <path fill="#0c2c8c" opacity=".5" d="M100 26 V80 H84 L72 58z" />
+                  <svg class="toty-cristal" viewBox="0 0 294 232" preserveAspectRatio="none">
+                    <defs>
+                      <radialGradient id="toty-azul" cx=".42" cy=".62" r=".8"><stop offset="0" stop-color="#3468da" /><stop offset=".55" stop-color="#2146ac" /><stop offset="1" stop-color="#162a72" /></radialGradient>
+                      <linearGradient id="toty-luz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8db9ff" stop-opacity=".75" /><stop offset="1" stop-color="#4a83ee" stop-opacity=".1" /></linearGradient>
+                      <linearGradient id="toty-sombra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1f63" stop-opacity=".1" /><stop offset="1" stop-color="#0e1f63" stop-opacity=".65" /></linearGradient>
+                    </defs>
+                    <path fill="url(#toty-azul)" d="M0 0h294v232H0z" />
+                    <g fill="url(#toty-sombra)">
+                      <path d="M0 60L54 88L22 150L0 138z" /><path d="M112 0L150 52L96 96L60 34z" /><path d="M205 70L294 40V120L246 138z" />
+                      <path d="M110 160L168 120L190 232H126z" /><path d="M0 178L34 150L52 232H0z" /><path d="M228 150L294 128V232H250z" />
+                    </g>
+                    <g fill="url(#toty-luz)">
+                      <path d="M30 134L96 130L120 178L66 200z" /><path d="M66 200L120 178L140 232H84z" /><path d="M22 150L66 200L50 232L14 212z" opacity=".7" />
+                      <path d="M54 88L96 96L112 160L64 140z" opacity=".55" /><path d="M180 34L214 24L246 62L198 74z" /><path d="M150 52L180 34L198 74L162 112z" opacity=".5" />
+                      <path d="M214 24L262 50L294 40L246 62z" opacity=".45" /><path d="M96 96L150 52L162 112L112 160z" opacity=".35" /><path d="M190 120L246 138L250 232L204 190z" opacity=".4" />
+                      <path d="M60 34L112 0L96 96L54 88z" opacity=".3" />
+                    </g>
                   </svg>
                   <img class="toty-foto" id="toty-foto" alt="" draggable="false" />
                   <span class="toty-col">
                     <span class="toty-general" id="toty-general">0</span>
                     <span class="toty-pos" data-campo="toty.posicion"></span>
-                    <!-- escudo propio: atardecer con lomas -->
-                    <svg class="toty-escudo" viewBox="0 0 40 46">
-                      <path d="M2 4 Q20 -2 38 4 V24 Q38 38 20 45 Q2 38 2 24z" fill="#f08a78" />
-                      <circle cx="20" cy="20" r="8" fill="#ffd36b" />
-                      <path d="M2 24 Q20 18 38 25 Q37 38 20 45 Q3 38 2 24z" fill="#7d2b3c" />
-                      <path d="M2 4 Q20 -2 38 4 V24 Q38 38 20 45 Q2 38 2 24z" fill="none" stroke="#ffe2a6" stroke-width="2.5" />
-                    </svg>
+                    <span class="toty-escudo"><span><img id="toty-logo" alt="" draggable="false" /></span></span>
                     <span class="toty-bandera tricolor"></span>
                   </span>
                   <span class="toty-panel">
                     <span class="toty-nombre" data-campo="toty.nombre"></span>
                     <span class="toty-stats" id="toty-stats"></span>
-                    <span class="toty-pie" data-campo="toty.pie"></span>
+                    <span class="toty-pie">
+                      <svg viewBox="0 0 26 36"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="5" d="M14 10L12.500 18" /><path stroke-width="3" d="M14 9.500L20 12L24 18M13 10L7.500 13.500L8 17" /><path stroke-width="3.700" d="M13 19L18.500 25L17 34H19.500M12 19L6.500 21.500L6 28L2.500 28.500" /></g><circle cx="14.500" cy="3.600" r="3.300" fill="currentColor" /><circle cx="3.400" cy="33" r="2.800" fill="currentColor" /></svg>
+                      <span data-campo="toty.pie"></span>
+                    </span>
                   </span>
                   <span class="toty-brillo"></span>
                 </span>
