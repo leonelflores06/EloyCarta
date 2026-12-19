@@ -1,8 +1,8 @@
 # Fotos
 
-- `01.jpg` … `05.jpg`: las 5 que se ven en grande como figuritas (epígrafes en `contenido.js` → `fotos`).
+- `principal1.jpg` … `principal5.jpg`: las 5 que se ven en grande como figuritas (epígrafes en `contenido.js` → `fotos`).
 - `antes.jpg` / `ahora.jpg`: el collage de antes y ahora.
-- `extra01.jpg` … `extra14.jpg`: saltan al tocar la pantalla (lista en `contenido.js` → `extras`).
+- `01.jpg` … `05.jpg` y los `extraNN.jpg`: saltan al tocar la pantalla (lista en `contenido.js` → `extras`).
 
 Para agregar más:
 - Achicalas a ~1200 px (las extra alcanza con ~800 px) para que cargue rápido en el celu.

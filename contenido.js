@@ -39,29 +39,29 @@ window.CARTA = {
 
   // 3 · Fotos (figuritas): se pasan tocando o arrastrando
   fotos: [
-    { src: "fotos/01.jpg", texto: "Desde que éramos así de chicos" },
-    { src: "fotos/02.jpg", texto: "Ya ahí no nos quedábamos quietos para una foto" },
-    { src: "fotos/03.jpg", texto: "Pulgar arriba, como siempre" },
-    { src: "fotos/04.jpg", texto: "Arriba de la vuelta al mundo, sin miedo (casi)" },
-    { src: "fotos/05.jpg", texto: "Con los pibes, como tiene que ser" },
+    { src: "fotos/principal1.jpg", texto: "Viendo el partido como si jugáramos nosotros" },
+    { src: "fotos/principal2.jpg", texto: "Domingo, reposera y charla" },
+    { src: "fotos/principal3.jpg", texto: "Una salida cualquiera, de esas que valen" },
+    { src: "fotos/principal4.jpg", texto: "Selfie obligatoria" },
+    { src: "fotos/principal5.jpg", texto: "Combinados sin querer" },
   ],
 
   // Fotos extra: salen cuando toca la pantalla fuera de lo principal
   extras: [
-    "fotos/extra01.jpg",
+    "fotos/01.jpg",
     "fotos/extra02.jpg",
+    "fotos/03.jpg",
     "fotos/extra03.jpg",
+    "fotos/04.jpg",
     "fotos/extra04.jpg",
+    "fotos/05.jpg",
     "fotos/extra05.jpg",
+    "fotos/02.jpg",
     "fotos/extra06.jpg",
-    "fotos/extra07.jpg",
-    "fotos/extra08.jpg",
     "fotos/extra09.jpg",
     "fotos/extra10.jpg",
     "fotos/extra11.jpg",
     "fotos/extra12.jpg",
-    "fotos/extra13.jpg",
-    "fotos/extra14.jpg",
   ],
 
   // 4 · Antes y ahora (el collage)
