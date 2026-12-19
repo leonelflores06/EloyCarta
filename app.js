@@ -339,16 +339,17 @@
         li.appendChild(elem("small", "stat-nota", s.nota));
       }
       cajaStats.appendChild(li);
-      return { li, num, valor };
+      return { li, num, valor, corto: texto(s.corto) || s.nombre.slice(0, 3) };
     });
 
   function contar(el, hasta, ms) {
     if (reducido) { el.textContent = hasta; return; }
+    const escena = actual;
     const t0 = performance.now();
     const paso = (ahora) => {
       const p = Math.min(1, (ahora - t0) / ms);
       el.textContent = Math.round(hasta * (1 - Math.pow(1 - p, 3)));
-      if (p < 1 && actual === "ficha") requestAnimationFrame(paso);
+      if (p < 1 && actual === escena) requestAnimationFrame(paso);
       else el.textContent = hasta;
     };
     requestAnimationFrame(paso);
@@ -379,6 +380,84 @@
     relojesFicha.push(setTimeout(() => btnFicha.classList.remove("boton-oculto"), fin + (reducido ? 0 : 600)));
   };
   alSalir.ficha = () => relojesFicha.forEach(clearTimeout);
+
+  /* ---------- 5 bis · Carta TOTY ---------- */
+  const T = C.toty || {};
+  const toty = $("#toty");
+  const totyEscenario = $(".toty-escenario");
+  const totyGiro = $(".toty-giro");
+  const totyGeneral = $("#toty-general");
+  const totyFoto = $("#toty-foto");
+  const btnToty = $("#btn-toty");
+  const relojesToty = [];
+  if (texto(T.foto)) totyFoto.src = T.foto; else totyFoto.remove();
+  const totyStats = stats.map((s) => {
+    const fila = elem("span", "toty-stat");
+    const num = elem("b", null, "0");
+    fila.append(num, elem("i", null, s.corto));
+    $("#toty-stats").appendChild(fila);
+    return { fila, num, valor: s.valor };
+  });
+  toty.setAttribute("aria-label", `Carta de ${texto(T.nombre)}, valoración ${Number(F.general) || ""}. Tocá para girarla`);
+
+  alEntrar.toty = () => {
+    const luego = (fn, ms) => relojesToty.push(setTimeout(fn, reducido ? 0 : ms));
+    relojesToty.length = 0;
+    totyEscenario.classList.remove("viva");
+    btnToty.classList.add("boton-oculto");
+    totyGeneral.textContent = "0";
+    totyStats.forEach((s) => { s.fila.classList.remove("lleno"); s.num.textContent = "0"; });
+    totyGiro.className = "toty-giro puesta entrando";
+    luego(() => {
+      totyEscenario.classList.add("viva");
+      chispas.estallido(toty);
+      vibrar([15, 40, 25]);
+      contar(totyGeneral, Number(F.general) || 0, 1100);
+    }, 1700);
+    totyStats.forEach((s, i) => luego(() => {
+      s.fila.classList.add("lleno");
+      contar(s.num, s.valor, 600);
+      vibrar(5);
+    }, 2500 + i * 220));
+    luego(() => btnToty.classList.remove("boton-oculto"), 2900 + totyStats.length * 220);
+  };
+  alSalir.toty = () => relojesToty.forEach(clearTimeout);
+  totyGiro.addEventListener("animationend", (e) => {
+    if (e.target === totyGiro) totyGiro.classList.remove("entrando", "girando");
+  });
+
+  // Se inclina siguiendo el dedo; un toque la hace girar
+  let toqueToty = null;
+  toty.addEventListener("pointerdown", (e) => {
+    toqueToty = { x: e.clientX, y: e.clientY, activo: true, movio: false };
+    try { toty.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  toty.addEventListener("pointermove", (e) => {
+    if (!toqueToty || !toqueToty.activo || reducido) return;
+    const dx = e.clientX - toqueToty.x;
+    const dy = e.clientY - toqueToty.y;
+    if (!toqueToty.movio && Math.hypot(dx, dy) < 8) return;
+    toqueToty.movio = true;
+    toty.classList.add("tocando");
+    const tope = (v, m) => Math.max(-m, Math.min(m, v));
+    toty.style.setProperty("--ry", tope(dx * 0.3, 40).toFixed(1));
+    toty.style.setProperty("--rx", tope(dy * -0.2, 25).toFixed(1));
+  });
+  ["pointerup", "pointercancel"].forEach((tipo) => toty.addEventListener(tipo, () => {
+    if (toqueToty) toqueToty.activo = false;
+    toty.classList.remove("tocando");
+    toty.style.setProperty("--ry", 0);
+    toty.style.setProperty("--rx", 0);
+  }));
+  toty.addEventListener("click", () => {
+    const arrastro = toqueToty && toqueToty.movio;
+    toqueToty = null;
+    if (arrastro || reducido || !totyEscenario.classList.contains("viva")) return;
+    totyGiro.classList.remove("entrando");
+    totyGiro.classList.add("girando");
+    chispas.estallido(toty);
+    vibrar(12);
+  });
 
   /* ---------- 7 · Carta ---------- */
   const cuerpo = $("#cuerpo-carta");
@@ -496,7 +575,8 @@
     tocaFinal.classList.add("oculta");
     patear();
   });
-  /* ---------- Toques: saltan pelotas, pizzas y fotos extra ---------- */
+
+  /* ---------- Toques: saltan fotos y, cada tanto, un dibujo ---------- */
   const SVG_PELOTA = $("#pelota svg").outerHTML;
   const SVG_PIZZA =
     '<svg viewBox="0 0 64 64" aria-hidden="true">' +
@@ -506,56 +586,117 @@
     '<g fill="#b8261d"><circle cx="24" cy="21" r="4.2"/><circle cx="41" cy="23" r="4.2"/><circle cx="29" cy="38" r="4.2"/><circle cx="44" cy="41" r="3.6"/><circle cx="19" cy="39" r="3.2"/></g>' +
     '<g fill="#2f8f3e"><ellipse cx="34" cy="29" rx="3.4" ry="1.7" transform="rotate(30 34 29)"/><ellipse cx="22" cy="30" rx="3.2" ry="1.6" transform="rotate(-25 22 30)"/><ellipse cx="38" cy="47" rx="3.2" ry="1.6" transform="rotate(15 38 47)"/></g>' +
     "</svg>";
+  const SVG_GALLINA =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M27 52v8m-4 0h7M35 52v8m-3 0h7" stroke="#e8862e" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+    '<g fill="#ce2b37"><circle cx="39.5" cy="9" r="3.6"/><circle cx="44.5" cy="6.5" r="3.9"/><circle cx="49" cy="9.5" r="3.2"/><ellipse cx="52.5" cy="24.5" rx="2.6" ry="4"/></g>' +
+    '<path d="M50 14l9.5 4-9 4z" fill="#f09a2f"/>' +
+    '<path d="M9 35C4 24 6 15 13 13c0 4 3 5 5 8 4 6 9 7 13 5 4-2 5-7 6-12 1.500-8 14-8 15 1 1 8 3 15 1 23-3 12-13 16-23 16C18 54 12 46 9 35z" fill="#fffaf3" stroke="#5b3a33" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M18 36c7-5 17-3 21 3-3 9-17 10-21-3z" fill="#f6cdb8" stroke="#5b3a33" stroke-width="1.6"/>' +
+    '<circle cx="46" cy="15" r="2" fill="#2a1a18"/></svg>';
+  const SVG_HUEVO =
+    '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M32 4c13 0 22 19 22 33a22 23 0 0 1-44 0C10 23 19 4 32 4z" fill="#f4c6a3" stroke="#b97f5c" stroke-width="2"/>' +
+    '<path d="M20 34c0-9 4-17 9-20" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/></svg>';
+  // con su mandarina en la cabeza
+  const SVG_CAPIBARA =
+    '<svg viewBox="0 0 72 64" aria-hidden="true">' +
+    '<path d="M15 46v13h7V48M39 47v12h7V45" fill="#8a5a38" stroke="#553420" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M5 41C3 27 14 22 27 22c8 0 12-1 16-5 4-4 11-5 17-2 6 2 9 7 8 13-1 6-6 8-13 8-1 9-6 14-15 15H18C10 51 6 48 5 41z" fill="#b57f54" stroke="#553420" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M62 17c4 2 6 6 5 11-1 4-4 6-8 6-2-5-1-12 3-17z" fill="#8a5a38"/>' +
+    '<ellipse cx="44" cy="17" rx="3.2" ry="4" fill="#8a5a38" stroke="#553420" stroke-width="1.5"/>' +
+    '<circle cx="53" cy="21" r="1.9" fill="#22140c"/>' +
+    '<circle cx="51" cy="8.5" r="5" fill="#f5962a" stroke="#c46a12" stroke-width="1.3"/><path d="M51 4c1-3 4-3 5-2-1 2-3 3-5 2z" fill="#3f8f3f"/></svg>';
   const lanzados = $("#lanzados");
   // lo "principal" de cada pantalla: ahí un toque hace lo suyo, no lanza nada
-  const PRINCIPAL = "button, a, [role='button'], .sobre, .entrada, .figurita, .ficha, .papel, .arco, .comparacion";
-  const extras = lista(C.extras).filter((s) => typeof s === "string" && s);
+  const PRINCIPAL = "button, a, [role='button'], .sobre, .entrada, .figurita, .ficha, .toty, .papel, .arco, .comparacion";
+  const azar = (min, max) => min + Math.random() * (max - min);
+
+  // Fotos extra: mezcladas, y se cargan de a pocas por adelantado
+  const porCargar = lista(C.extras).filter((s) => typeof s === "string" && s);
+  for (let i = porCargar.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [porCargar[i], porCargar[j]] = [porCargar[j], porCargar[i]];
+  }
   const extrasListas = [];
-  let iExtra = 0;
+  function cargarExtra() {
+    const src = porCargar.shift();
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => extrasListas.unshift(src); // las que no se vieron salen primero
+    img.onerror = cargarExtra;
+    img.src = src;
+  }
+  setTimeout(() => { for (let i = 0; i < 6; i++) cargarExtra(); }, 2500);
 
-  // se precargan de a poco, después de que arrancó la página
-  setTimeout(() => {
-    extras.forEach((src, i) => setTimeout(() => {
-      const img = new Image();
-      img.onload = () => extrasListas.push(src);
-      img.src = src;
-    }, i * 150));
-  }, 2500);
+  const DIBUJOS = {
+    pizza: { svg: SVG_PIZZA, tam: [44, 62], gira: true },
+    pelota: { svg: SVG_PELOTA, tam: [42, 58], gira: true },
+    gallina: { svg: SVG_GALLINA, tam: [66, 82], gira: false },
+    capibara: { svg: SVG_CAPIBARA, tam: [74, 92], gira: false },
+    huevo: { svg: SVG_HUEVO, tam: [22, 30], gira: true }, // solo sale con la gallina
+  };
+  // cada uno sale el 10 % de las veces; el 60 % restante son fotos
+  const SORTEO = ["pizza", "pelota", "gallina", "capibara"];
+  const PROB_DIBUJO = 0.1;
 
-  const azar = (a, b) => a + Math.random() * (b - a);
-
-  function lanzar(x, y) {
-    const sorteo = Math.random();
-    let tipo = sorteo < 0.5 ? "pelota" : "pizza";
-    if (extrasListas.length && sorteo < 0.36) tipo = "foto";
-
+  function agregar(tipo, x, y, vars) {
     const cosa = elem("div", "lanzado lanzado-" + tipo);
     const dentro = elem("span");
     cosa.appendChild(dentro);
     cosa.style.left = x + "px";
     cosa.style.top = y + "px";
-    if (tipo === "foto") {
-      const img = new Image();
-      img.alt = "";
-      img.draggable = false;
-      img.src = extrasListas[iExtra++ % extrasListas.length];
-      dentro.appendChild(img);
-      cosa.style.setProperty("--vx", azar(-60, 60).toFixed(0) + "px");
-      cosa.style.setProperty("--alto", azar(-200, -120).toFixed(0) + "px");
-      cosa.style.setProperty("--rot", azar(-25, 25).toFixed(0) + "deg");
-      cosa.style.setProperty("--dur", azar(2.6, 3.1).toFixed(2) + "s");
-    } else {
-      dentro.innerHTML = tipo === "pelota" ? SVG_PELOTA : SVG_PIZZA;
-      cosa.style.setProperty("--tam", azar(42, 62).toFixed(0) + "px");
-      cosa.style.setProperty("--vx", azar(-140, 140).toFixed(0) + "px");
-      cosa.style.setProperty("--alto", azar(-260, -150).toFixed(0) + "px");
-      cosa.style.setProperty("--rot", (azar(360, 720) * (Math.random() < 0.5 ? -1 : 1)).toFixed(0) + "deg");
-      cosa.style.setProperty("--dur", azar(1.4, 1.9).toFixed(2) + "s");
-    }
+    Object.keys(vars).forEach((k) => cosa.style.setProperty("--" + k, vars[k]));
     cosa.addEventListener("animationend", (e) => { if (e.target === cosa) cosa.remove(); });
     lanzados.appendChild(cosa);
     while (lanzados.children.length > 24) lanzados.firstChild.remove();
+    return dentro;
+  }
+
+  function lanzarDibujo(tipo, x, y, propias) {
+    const d = DIBUJOS[tipo];
+    const signo = Math.random() < 0.5 ? -1 : 1;
+    agregar(tipo, x, y, Object.assign({
+      tam: azar(d.tam[0], d.tam[1]).toFixed(0) + "px",
+      vx: azar(-120, 120).toFixed(0) + "px",
+      alto: azar(-260, -160).toFixed(0) + "px",
+      rot: (signo * (d.gira ? azar(360, 720) : azar(10, 28))).toFixed(0) + "deg",
+      dur: (d.gira ? azar(1.4, 1.9) : azar(1.9, 2.3)).toFixed(2) + "s",
+    }, propias)).innerHTML = d.svg;
+  }
+
+  function lanzarFoto(x, y) {
+    const src = extrasListas.shift();
+    extrasListas.push(src);
+    cargarExtra();
+    const img = new Image();
+    img.alt = "";
+    img.draggable = false;
+    img.src = src;
+    agregar("foto", x, y, {
+      vx: azar(-60, 60).toFixed(0) + "px",
+      alto: azar(-200, -120).toFixed(0) + "px",
+      rot: azar(-25, 25).toFixed(0) + "deg",
+      dur: azar(2.6, 3.1).toFixed(2) + "s",
+    }).appendChild(img);
+  }
+
+  function lanzar(x, y) {
+    let tipo = SORTEO[Math.floor(Math.random() / PROB_DIBUJO)];
+    if (!tipo && !extrasListas.length) tipo = SORTEO[(Math.random() * SORTEO.length) | 0];
     vibrar(6);
+    if (!tipo) { lanzarFoto(x, y); return; }
+    lanzarDibujo(tipo, x, y);
+    if (tipo !== "gallina") return;
+    // la gallina va poniendo huevos
+    const huevos = 2 + ((Math.random() * 2) | 0);
+    for (let i = 0; i < huevos; i++) {
+      lanzarDibujo("huevo", x + azar(-14, 14), y - 20, {
+        espera: (0.25 + i * 0.2).toFixed(2) + "s",
+        alto: azar(-110, -50).toFixed(0) + "px",
+        vx: azar(-90, 90).toFixed(0) + "px",
+      });
+    }
   }
 
   document.addEventListener("click", (e) => {
@@ -639,7 +780,7 @@
           x: cx, y: cy,
           vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 2,
           vida: 1, r: Math.random() * 2.5 + 1.2,
-          c: ["255,255,255", "47,127,191", "246,180,14"][(Math.random() * 3) | 0],
+          c: ["255,255,255", "240,110,90", "246,180,14"][(Math.random() * 3) | 0],
         });
       }
     },
@@ -685,7 +826,7 @@
     const cv = $("#confeti");
     const c = cv.getContext("2d");
     let piezas = [];
-    const colores = ["#ffffff", "#ffffff", "#6cb4e4", "#2f7fbf", "#bfe3f7", "#009246", "#ce2b37"];
+    const colores = ["#ffffff", "#ffffff", "#f2917c", "#ffb86b", "#e58fb0", "#009246", "#ce2b37"];
     const MAX = 500;
     const color = () => colores[(Math.random() * colores.length) | 0];
     const papelito = (x, y, vx, vy, g) => ({

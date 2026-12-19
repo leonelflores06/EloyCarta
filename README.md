@@ -1,10 +1,10 @@
 # EloyCarta
 
-Una carta virtual para un amigo, pensada para el celular. Tema futbolero en celeste con toque italiano.
+Una carta virtual para un amigo, pensada para el celular. Atardecer salmón con sol y media luna, algo de fútbol y toque italiano.
 
-**Recorrido:** sobre cerrado → pase tipo ticket de cancha → 5 fotos como figuritas (tocás o arrastrás) → antes y ahora → ficha técnica con stats → la carta (cita destacada, firma que se escribe y PD pegada) → final con gol, papelitos y "tu hermano... Leo".
+**Recorrido:** sobre cerrado → pase tipo ticket de cancha → 5 fotos como figuritas (tocás o arrastrás) → antes y ahora → ficha técnica con stats → carta TOTY de Eloy → la carta (cita destacada, firma que se escribe y PD pegada) → final con gol, papelitos y "tu hermano... Leo".
 
-**Toques:** tocar la pantalla fuera de lo principal hace saltar pelotas, pizzas o alguna de las fotos extra.
+**Toques:** tocar la pantalla fuera de lo principal hace saltar fotos (60 %) o un dibujo: pizza, pelota, gallina que pone huevos o capibara (10 % cada uno; se cambia en `PROB_DIBUJO` de `app.js`).
 
 ## Cómo editarla
 
