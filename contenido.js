@@ -4,13 +4,14 @@
    · Fotos: subilas a la carpeta /fotos y poné el nombre acá.
      Si una foto no existe todavía, se muestra un marco
      decorado en su lugar (no se rompe nada).
-   · Carta: cada elemento del array es un párrafo.
+   · Carta: cada elemento de "parrafos" es un párrafo.
+     Para una cita destacada usá { cita: "...", ref: "..." }.
    · Música (opcional): poné un .mp3 en /musica y su ruta acá.
    ========================================================= */
 
 window.CARTA = {
   para: "Eloy",
-  de: "Leo",
+  de: "Leonel",
 
   // Pantalla del sobre
   sobre: {
@@ -25,40 +26,49 @@ window.CARTA = {
     boton: "Aceptar invitación",
   },
 
-  // Fotos: se ven una por una, tocando para avanzar
+  // Fotos: se ven una por una, tocando o arrastrando para avanzar
   fotos: [
     { src: "fotos/01.jpg", texto: "Acá empezó todo" },
     { src: "fotos/02.jpg", texto: "Qué día ese, ¿te acordás?" },
     { src: "fotos/03.jpg", texto: "Siempre riéndonos de cualquier cosa" },
-    { src: "fotos/04.jpg", texto: "Los que estuvieron, están" },
-    { src: "fotos/05.jpg", texto: "Y los que faltan, hermano" },
+    { src: "fotos/04.jpg", texto: "En las buenas y en las no tan buenas" },
+    { src: "fotos/05.jpg", texto: "Y lo que nos falta, hermano" },
   ],
 
-  // Pantalla puente entre las fotos y la carta
+  // Palabras que aparecen una por una después de las fotos
+  cualidades: {
+    titulo: "Lo que veo en vos",
+    palabras: ["Leal", "Atento", "Amable", "Siempre presente", "Un ejemplo", "Mi hermano"],
+    boton: "Seguir",
+  },
+
+  // Pantalla puente antes de la carta
   puente: {
     titulo: "Y ahora, lo importante",
     texto: "Te escribí algo.",
     boton: "Leer la carta",
   },
 
-  // La carta — reemplazá estos párrafos por la tuya
+  // La carta
   carta: {
-    saludo: "Eloy:",
+    saludo: "Elo:",
     parrafos: [
-      "Sé que no vienen siendo los mejores días, y no te voy a decir que es fácil ni que se pasa rápido, porque vos sabés mejor que nadie lo que estás cargando. Pero quería que tengas esto, algo que puedas abrir cuando lo necesites.",
-      "Te conozco hace un montón y te vi salir de cosas que parecían imposibles. Esa forma tuya de seguir, aunque sea despacio, aunque sea a los tumbos, es una de las cosas que más admiro de vos. No te das cuenta, pero sos más fuerte de lo que creés.",
-      "No tenés que poder con todo hoy. Está bien tener días malos, está bien no tener ganas, está bien pedir una mano. Para eso estamos los amigos: para sostener cuando el otro no puede, y para recordarte quién sos cuando se te olvida.",
-      "Y si alguna vez dudás, mirá las fotos de arriba. Todo eso lo vivimos juntos, y todavía nos queda mucho más por vivir. Las mejores historias siempre tienen una parte difícil en el medio.",
-      "Acá estoy. Hoy, mañana y siempre que haga falta.",
+      "Te escribo esta carta para agradecerte de corazón por todo lo que significás para mí y por la clase de persona que sos. A veces en la rutina diaria pasamos por alto lo valioso que es tener a alguien como vos como amigo, y no quería dejar pasar la oportunidad de decírtelo.",
+      "Valoro muchísimo tu amistad. Gracias por estar siempre presente en las buenas y en las no tan buenas, por acompañarme, y por tener siempre esa disposición atenta y amable. Se nota que todo lo hacés con genuino cariño, y para mí es un verdadero regalo contar con un amigo tan leal y dispuesto en todo momento.",
+      "Además, quiero felicitarte y reconocerte por tu hermosa labor dentro de la congregación. Ver tu entrega, tu espíritu de servicio y la calidez con la que tratás a los hermanos es realmente ejemplar. Sin duda sos un gran apoyo para todos los hermanos, tal como dice Proverbios 17:17:",
+      { cita: "El verdadero amigo ama en todo momento y es un hermano en tiempos de angustia.", ref: "Proverbios 17:17" },
+      "Gracias por ser exactamente así, por tu ejemplo y por tu compañía incondicional. Le pido a Jehová que te siga bendiciendo mucho y que nuestra amistad (aunque para mí sos como mi hermano) siga perdurando por muchísimo tiempo más.",
     ],
-    despedida: "Te quiero, amigo.",
-    firma: "Leo",
+    despedida: "Te quiero, gordo.",
+    firma: "Leonel Flores",
+    posdata: "Dejá de ser tan vueltero, pancho xd",
   },
 
   // Pantalla final
   final: {
-    titulo: "Te banco siempre",
-    texto: "Guardá este link. Volvé cada vez que lo necesites.",
+    titulo: "Sos mi hermano",
+    texto: "Guardá este link y volvé cada vez que lo necesites.",
+    toca: "tocá la pantalla",
     boton: "Ver de nuevo",
   },
 

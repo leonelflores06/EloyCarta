@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1b1433" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Una carta para vos</title>
   <meta name="description" content="Tenés algo para abrir." />
   <meta property="og:title" content="Tenés una carta 💌" />
@@ -27,14 +28,17 @@
     <span class="ondas"><i></i><i></i><i></i></span>
   </button>
 
+  <!-- anuncia el cambio de pantalla a lectores de pantalla -->
+  <p class="solo-lector" id="anuncio" aria-live="polite"></p>
+
   <main id="app">
 
     <!-- 1 · SOBRE -->
     <section class="escena activa" id="escena-sobre" aria-label="Sobre cerrado">
-      <p class="eyebrow aparece" style="--d:.2s">Una carta para</p>
-      <h1 class="nombre aparece" style="--d:.4s" data-campo="para"></h1>
+      <p class="eyebrow aparece" data-d=".2">Una carta para</p>
+      <h1 class="nombre aparece" data-d=".4" data-campo="para"></h1>
 
-      <button class="sobre aparece" style="--d:.7s" id="sobre" aria-label="Abrir el sobre">
+      <button class="sobre aparece" data-d=".7" id="sobre" aria-label="Abrir el sobre">
         <span class="sobre-cuerpo"></span>
         <span class="sobre-tarjeta">
           <span class="tarjeta-mini">💌</span>
@@ -44,21 +48,21 @@
         <span class="sello"><span data-campo="sobre.sello"></span></span>
       </button>
 
-      <p class="pista aparece" style="--d:1.1s"><span data-campo="sobre.subtitulo"></span></p>
-      <p class="toca aparece" style="--d:1.4s">tocá el sobre</p>
+      <p class="pista aparece" data-d="1.1"><span data-campo="sobre.subtitulo"></span></p>
+      <p class="toca aparece" data-d="1.4">tocá el sobre</p>
     </section>
 
     <!-- 2 · INVITACIÓN -->
     <section class="escena" id="escena-invitacion" aria-label="Invitación">
       <div class="invitacion">
         <div class="invitacion-borde"></div>
-        <span class="adorno aparece" style="--d:.2s">✦</span>
-        <p class="eyebrow aparece" style="--d:.35s">Para <span data-campo="para"></span></p>
-        <h2 class="titulo aparece" style="--d:.5s" data-campo="invitacion.titulo"></h2>
-        <span class="separador aparece" style="--d:.65s"></span>
-        <p class="texto aparece" style="--d:.8s" data-campo="invitacion.texto"></p>
-        <p class="de aparece" style="--d:.95s">De parte de <span data-campo="de"></span></p>
-        <button class="boton aparece" style="--d:1.15s" data-ir="fotos">
+        <span class="adorno aparece" data-d=".2">✦</span>
+        <p class="eyebrow aparece" data-d=".35">Para <span data-campo="para"></span></p>
+        <h2 class="titulo aparece" data-d=".5" data-campo="invitacion.titulo"></h2>
+        <span class="separador aparece" data-d=".65"></span>
+        <p class="texto aparece" data-d=".8" data-campo="invitacion.texto"></p>
+        <p class="de aparece" data-d=".95">De parte de <span data-campo="de"></span></p>
+        <button class="boton aparece" data-d="1.15" data-ir="fotos">
           <span data-campo="invitacion.boton"></span>
         </button>
       </div>
@@ -71,24 +75,34 @@
       <div class="mesa" id="mesa"></div>
       <div class="zona zona-atras" data-dir="-1" aria-label="Foto anterior" role="button" tabindex="0"></div>
       <div class="zona zona-adelante" data-dir="1" aria-label="Foto siguiente" role="button" tabindex="0"></div>
-      <p class="toca toca-fotos" id="toca-fotos">tocá para seguir →</p>
+      <p class="toca toca-fotos" id="toca-fotos">tocá o arrastrá la foto →</p>
     </section>
 
-    <!-- 4 · PUENTE -->
+    <!-- 4 · CUALIDADES (palabras que aparecen) -->
+    <section class="escena" id="escena-cualidades" aria-label="Lo que veo en vos">
+      <p class="eyebrow aparece" data-d=".2" data-campo="cualidades.titulo"></p>
+      <div class="palabras" id="palabras" aria-live="polite"></div>
+      <div class="puntos" id="puntos" aria-hidden="true"></div>
+      <button class="boton boton-oculto" id="btn-cualidades" data-ir="puente">
+        <span data-campo="cualidades.boton"></span>
+      </button>
+    </section>
+
+    <!-- 5 · PUENTE -->
     <section class="escena" id="escena-puente" aria-label="Antes de la carta">
       <div class="puente">
-        <div class="corazon-latido aparece" style="--d:.2s">
+        <div class="corazon-latido aparece" data-d=".2">
           <svg viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg>
         </div>
-        <h2 class="titulo aparece" style="--d:.45s" data-campo="puente.titulo"></h2>
-        <p class="texto aparece" style="--d:.7s" data-campo="puente.texto"></p>
-        <button class="boton aparece" style="--d:1s" data-ir="carta">
+        <h2 class="titulo aparece" data-d=".45" data-campo="puente.titulo"></h2>
+        <p class="texto aparece" data-d=".7" data-campo="puente.texto"></p>
+        <button class="boton aparece" data-d="1" data-ir="carta">
           <span data-campo="puente.boton"></span>
         </button>
       </div>
     </section>
 
-    <!-- 5 · CARTA -->
+    <!-- 6 · CARTA -->
     <section class="escena escena-scroll" id="escena-carta" aria-label="La carta">
       <article class="papel" id="papel">
         <div class="papel-cinta" aria-hidden="true"></div>
@@ -102,6 +116,10 @@
           <p class="firma" data-campo="carta.firma"></p>
           <svg class="subrayado" viewBox="0 0 200 20" aria-hidden="true"><path d="M5 14 C 50 4, 90 18, 130 8 S 185 10, 195 6"/></svg>
         </footer>
+        <aside class="posdata revela" id="posdata">
+          <span class="posdata-pd">PD:</span>
+          <span data-campo="carta.posdata"></span>
+        </aside>
       </article>
       <div class="cierre-carta revela">
         <button class="boton" data-ir="final">Una cosa más</button>
@@ -111,17 +129,19 @@
       </div>
     </section>
 
-    <!-- 6 · FINAL -->
+    <!-- 7 · FINAL -->
     <section class="escena" id="escena-final" aria-label="Final">
+      <div class="flotantes" id="flotantes" aria-hidden="true"></div>
       <canvas id="confeti" aria-hidden="true"></canvas>
       <div class="final">
-        <h2 class="titulo-grande aparece" style="--d:.3s" data-campo="final.titulo"></h2>
-        <p class="texto aparece" style="--d:.8s" data-campo="final.texto"></p>
-        <p class="firma-final aparece" style="--d:1.1s">— <span data-campo="de"></span></p>
-        <button class="boton boton-suave aparece" style="--d:1.5s" data-ir="sobre">
+        <h2 class="titulo-grande aparece" data-d=".3" data-campo="final.titulo"></h2>
+        <p class="texto aparece" data-d=".8" data-campo="final.texto"></p>
+        <p class="firma-final aparece" data-d="1.1">— <span data-campo="de"></span></p>
+        <button class="boton boton-suave aparece" data-d="1.5" data-ir="sobre">
           <span data-campo="final.boton"></span>
         </button>
       </div>
+      <p class="toca toca-final aparece" data-d="2.2" data-campo="final.toca"></p>
     </section>
 
   </main>

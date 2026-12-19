@@ -1,0 +1,6 @@
+# borradores locales (el texto final vive en contenido.js)
+carta/
+.claude/
+.tdd/
+Thumbs.db
+.DS_Store
